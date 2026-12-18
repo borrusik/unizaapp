@@ -94,6 +94,7 @@ export default function HomePage() {
     { href: "/dashboard/subjects", icon: "book", title: t("nav_study") },
     { href: "/dashboard/food", icon: "restaurant", title: t("nav_food") },
     { href: "/dashboard/exams", icon: "clipboard", title: t("home_exams") },
+    { href: "/dashboard/library", icon: "library", title: t("nav_library") },
     { href: "/dashboard/services", icon: "building", title: t("home_services") },
   ];
 

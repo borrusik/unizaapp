@@ -10,6 +10,7 @@ export const en: TranslationDictionary = {
   nav_mail: "Mail",
   nav_profile: "Profile",
   nav_services: "Services",
+  nav_library: "Library",
   common_refresh: "Refresh data",
   common_back: "Back",
   common_academic_year: "Academic year",
@@ -142,6 +143,7 @@ export const en: TranslationDictionary = {
   services_news: "UNIZA news",
   services_mail: "Student email",
   services_library: "University library",
+  library_services_hint: "Opening hours, printing and prices",
   support_instagram: "Support on Instagram",
   support_instagram_hint: "Message @borrusik",
 

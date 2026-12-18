@@ -10,6 +10,7 @@ export const ru: TranslationDictionary = {
   nav_mail: "Почта",
   nav_profile: "Профиль",
   nav_services: "Сервисы",
+  nav_library: "Библиотека",
   common_refresh: "Обновить данные",
   common_back: "Назад",
   common_academic_year: "Академический год",
@@ -142,6 +143,7 @@ export const ru: TranslationDictionary = {
   services_news: "Новости UNIZA",
   services_mail: "Студенческая почта",
   services_library: "Университетская библиотека",
+  library_services_hint: "Часы работы, печать и цены",
   support_instagram: "Поддержка в Instagram",
   support_instagram_hint: "Напишите @borrusik",
 
