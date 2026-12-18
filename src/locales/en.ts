@@ -76,7 +76,7 @@ export const en: TranslationDictionary = {
   grades_no_data: "No grades",
   grades_no_data_year: "No results are available for this semester and academic year.",
   grades_previous_results: "Results from other years",
-  grades_previous_hint: "AIVS includes them in one combined table",
+  grades_previous_hint: "Vzdelávanie includes them in one combined table",
   grades_other_year: "Other academic year",
   exams_title: "Exam dates",
   exams_upcoming: "Upcoming",

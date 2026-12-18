@@ -24,7 +24,7 @@ export default function ServicesPage() {
         ? { placeholder: "Ім’я або прізвище", button: "Знайти", empty: "Нічого не знайдено" }
         : { placeholder: "Имя или фамилия", button: "Найти", empty: "Ничего не найдено" };
   const services: Array<{ name: string; description: string; href: string; icon: AppIconName; internal?: boolean }> = [
-    { name: "AIVS / Vzdelávanie", description: t("nav_grades") as string, href: UNIZA_URLS.education, icon: "book" },
+    { name: "Vzdelávanie", description: t("nav_grades") as string, href: UNIZA_URLS.education, icon: "book" },
     { name: "Moodle", description: t("nav_subjects") as string, href: UNIZA_URLS.moodle, icon: "clipboard" },
     { name: "WebKredit", description: t("nav_food") as string, href: UNIZA_URLS.catering, icon: "restaurant" },
     { name: t("system_campus_map") as string, description: "campus.uniza.sk", href: UNIZA_URLS.campus, icon: "map-pin" },

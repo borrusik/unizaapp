@@ -951,7 +951,7 @@ async function changeExamRegistration(
     return examOperationResult("rejected", "invalid_input", "Neplatný termín.");
   }
   const sessionId = await getSession();
-  if (!sessionId) return examOperationResult("rejected", "not_authenticated", "AIVS nie je pripojený.");
+  if (!sessionId) return examOperationResult("rejected", "not_authenticated", "Vzdelávanie nie je pripojené.");
   const lockKey = `${sessionId}:${academicYearStart}:${termId}:${action}`;
   const now = Date.now();
   if ((examOperationLocks.get(lockKey) || 0) > now) {
@@ -968,25 +968,25 @@ async function changeExamRegistration(
   const current = currentResult.terms.find((term) => term.id === termId);
   if (!current) return examOperationResult("rejected", "term_not_found", "Termín už nie je dostupný.");
   if ((action === "register" && !current.canRegister) || (action === "cancel" && !current.canCancel)) {
-    return examOperationResult("rejected", "action_not_allowed", "AIVS túto zmenu momentálne nepovoľuje.");
+    return examOperationResult("rejected", "action_not_allowed", "Vzdelávanie túto zmenu momentálne nepovoľuje.");
   }
   const actionUrl = resolveExamTermsUrl(current.actionHref);
-  if (!actionUrl) return examOperationResult("rejected", "invalid_action", "AIVS neposkytol bezpečnú akciu pre tento termín.");
+  if (!actionUrl) return examOperationResult("rejected", "invalid_action", "Vzdelávanie neposkytlo bezpečnú akciu pre tento termín.");
 
     const response = await fetch(actionUrl, { headers: { Cookie: `PHPSESSID=${sessionId}` }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    if (!response.ok && response.status !== 302 && response.status !== 303) return examOperationResult("uncertain", `http_${response.status}`, "Výsledok sa nepodarilo potvrdiť. Skontrolujte AIVS.");
+    if (!response.ok && response.status !== 302 && response.status !== 303) return examOperationResult("uncertain", `http_${response.status}`, "Výsledok sa nepodarilo potvrdiť. Skontrolujte Vzdelávanie.");
     if (response.ok) {
       const html = new TextDecoder("windows-1250").decode(await response.arrayBuffer());
-      if (html.includes('name="heslo"')) return examOperationResult("uncertain", "session_expired", "Výsledok sa nepodarilo potvrdiť. Skontrolujte AIVS.");
+      if (html.includes('name="heslo"')) return examOperationResult("uncertain", "session_expired", "Výsledok sa nepodarilo potvrdiť. Skontrolujte Vzdelávanie.");
     }
     clearSessionCaches(sessionId);
     const confirmationResult = await getExamTermsInternal(academicYearStart, true);
     if (confirmationResult.loadStatus !== "ready") {
-      return examOperationResult("uncertain", "verification_unavailable", "AIVS odpovedal, ale výsledok sa nepodarilo overiť.");
+      return examOperationResult("uncertain", "verification_unavailable", "Vzdelávanie odpovedalo, ale výsledok sa nepodarilo overiť.");
     }
     const confirmed = confirmationResult.terms.find((term) => term.id === termId);
     const changed = action === "register" ? confirmed?.canCancel : confirmed?.canRegister || !confirmed;
-    if (!changed) return examOperationResult("uncertain", "not_confirmed", "AIVS zmenu zatiaľ nepotvrdil.");
+    if (!changed) return examOperationResult("uncertain", "not_confirmed", "Vzdelávanie zmenu zatiaľ nepotvrdilo.");
     return examOperationResult(
       "success",
       "success",
@@ -994,7 +994,7 @@ async function changeExamRegistration(
       toPublicExamTerm(confirmed || current),
     );
   } catch {
-    return examOperationResult("uncertain", "network_error", "Spojenie sa prerušilo. Pred opakovaním skontrolujte AIVS.");
+    return examOperationResult("uncertain", "network_error", "Spojenie sa prerušilo. Pred opakovaním skontrolujte Vzdelávanie.");
   } finally {
     examOperationLocks.delete(lockKey);
   }
