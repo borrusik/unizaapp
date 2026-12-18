@@ -135,3 +135,9 @@ export function parseAivsExamTerms(
 
   return [...terms.values()].sort((left, right) => `${left.date}T${left.time}`.localeCompare(`${right.date}T${right.time}`));
 }
+
+/** A sign-up is confirmed by AIVS marking the term as the student's; a sign-out by it no longer doing so. */
+export function isExamChangeConfirmed(term: Pick<ExamTerm, "registered" | "canCancel">, action: "register" | "cancel"): boolean {
+  const signedUp = term.registered || term.canCancel;
+  return action === "register" ? signedUp : !signedUp;
+}

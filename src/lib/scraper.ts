@@ -16,7 +16,7 @@ import {
 } from "@/lib/uniza-parsers";
 import { canPersistCredentials, clearCredentials, readCredentials, saveCredentials } from "@/lib/credentials";
 import { parseAivsSubjects } from "@/lib/aivs-subjects";
-import { parseAivsExamTerms, type ExamTerm, type InternalExamTerm } from "@/lib/aivs-exams";
+import { isExamChangeConfirmed, parseAivsExamTerms, type ExamTerm, type InternalExamTerm } from "@/lib/aivs-exams";
 import { parseAivsFaculty } from "@/lib/aivs-profile";
 import { parseAivsDorm, type DormInfo } from "@/lib/aivs-dorm";
 import { getAivsScheduleSourceState, isAivsScheduleContinuation } from "@/lib/aivs-schedule";
@@ -1019,13 +1019,15 @@ async function changeExamRegistration(
       return examOperationResult("uncertain", "verification_unavailable", "AIVS odpovedal, ale výsledok sa nepodarilo overiť.");
     }
     const confirmed = confirmationResult.terms.find((term) => term.id === termId);
-    const changed = action === "register" ? confirmed?.canCancel : confirmed?.canRegister || !confirmed;
-    if (!changed) return examOperationResult("uncertain", "not_confirmed", "AIVS zmenu zatiaľ nepotvrdil.");
+    // Only a term that is still listed can confirm the change: a term that
+    // vanished (cancelled or hidden by AIVS) proves nothing either way.
+    const changed = confirmed ? isExamChangeConfirmed(confirmed, action) : false;
+    if (!changed) return examOperationResult("uncertain", "not_confirmed", "Vzdelávanie zmenu zatiaľ nepotvrdilo. Skontroluj termín vo Vzdelávaní.");
     return examOperationResult(
       "success",
       "success",
       action === "register" ? "Prihlásenie bolo potvrdené." : "Odhlásenie bolo potvrdené.",
-      toPublicExamTerm(confirmed || current),
+      toPublicExamTerm(confirmed ?? current),
     );
   } catch {
     return examOperationResult("uncertain", "network_error", "Spojenie sa prerušilo. Pred opakovaním skontrolujte AIVS.");

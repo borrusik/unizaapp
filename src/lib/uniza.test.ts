@@ -80,7 +80,7 @@ import {
   parseWebKreditOrders,
 } from "./uniza-parsers.ts";
 import { parseAivsSubjects } from "./aivs-subjects.ts";
-import { examActionHref, examTermKind, parseAivsExamTerms } from "./aivs-exams.ts";
+import { examActionHref, examTermKind, isExamChangeConfirmed, parseAivsExamTerms } from "./aivs-exams.ts";
 import { guessDormCampus, parseAivsDorm } from "./aivs-dorm.ts";
 import { parseAivsFaculty } from "./aivs-profile.ts";
 import { getAivsScheduleSourceState, isAivsScheduleContinuation } from "./aivs-schedule.ts";
@@ -772,4 +772,12 @@ test("appliance total adds monthly fees in cents", async () => {
   const { monthlyApplianceTotal } = await import("./dorm.ts");
   assert.equal(monthlyApplianceTotal(["fridge", "kettle", "computer"]), 8.6);
   assert.equal(monthlyApplianceTotal(["unknown"]), 0);
+});
+
+test("exam sign-out counts as done only when the term is no longer the student's", () => {
+  assert.equal(isExamChangeConfirmed({ registered: false, canCancel: false }, "cancel"), true);
+  assert.equal(isExamChangeConfirmed({ registered: true, canCancel: false }, "cancel"), false);
+  assert.equal(isExamChangeConfirmed({ registered: false, canCancel: true }, "cancel"), false);
+  assert.equal(isExamChangeConfirmed({ registered: true, canCancel: false }, "register"), true);
+  assert.equal(isExamChangeConfirmed({ registered: false, canCancel: false }, "register"), false);
 });
