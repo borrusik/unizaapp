@@ -30,6 +30,11 @@ export const sk = {
   home_open_menu: "Otvoriť menu",
   home_exams: "Skúškové termíny",
   home_services: "Služby UNIZA",
+  season_holiday_title: "Semester je za nami! 🎉",
+  season_holiday_text: "13 týždňov výučby je hotových. Prajeme krásne sviatky a pokojné prázdniny!",
+  season_session_start: "Skúškové obdobie začína {date}.",
+  season_early_exams: "Niektorí môžu mať predtermíny skôr, ale to sú výnimky.",
+  season_dismiss: "Skryť oznámenie",
 
   // Subjects
   subjects_title: "Moje predmety",
@@ -78,7 +83,7 @@ export const sk = {
   grades_no_data: "Žiadne hodnotenia",
   grades_no_data_year: "V tomto semestri a akademickom roku nie sú dostupné výsledky.",
   grades_previous_results: "Výsledky z iných rokov",
-  grades_previous_hint: "AIVS ich zobrazuje v spoločnej tabuľke",
+  grades_previous_hint: "Vzdelávanie ich zobrazuje v spoločnej tabuľke",
   grades_other_year: "Iný akademický rok",
   exams_title: "Skúškové termíny",
   exams_upcoming: "Nadchádzajúce",

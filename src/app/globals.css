@@ -3696,6 +3696,18 @@ select {
   .print-field:nth-child(n+5) { grid-column: 1 / -1; }
 }
 
+/* Seasonal notice (holidays / exam period countdown) */
+.seasonal-notice { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 16px 44px 16px 16px; margin-bottom: 16px; border-radius: 16px; background: var(--primary-light); border: 1px solid var(--border); color: var(--text-primary); }
+.seasonal-notice-emoji { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.seasonal-notice-body { min-width: 0; }
+.seasonal-notice-body strong { display: block; font-size: 16px; font-weight: 750; margin-bottom: 4px; }
+.seasonal-notice-body p { margin: 0 0 6px; font-size: 13px; color: var(--text-secondary); }
+.seasonal-notice-session { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-primary) !important; font-weight: 650; }
+.seasonal-notice-session .badge { font-size: 11px; padding: 2px 8px; }
+.seasonal-notice-hint { font-size: 12px !important; margin-bottom: 0 !important; }
+.seasonal-notice-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
+.seasonal-notice-close:hover { background: var(--surface-secondary); color: var(--text-primary); }
+
 /* Dormitory */
 .dorm-balance { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 12px 0 0; }
 .dorm-balance > div { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-width: 0; }

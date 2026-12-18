@@ -9,7 +9,7 @@ This project was born out of the need to unify the most important student system
 ## 🌟 Main Features
 
 *   **📅 Schedule** — A clear list of lectures, practicals, and labs divided by day. No complex tables, just what's ahead of you today.
-*   **🎓 Grades and Subjects** — Quick overview of evaluations, earned credits (ECTS), and grade point average, including previous academic years exposed by AIVS.
+*   **🎓 Grades and Subjects** — Quick overview of evaluations, earned credits (ECTS), and grade point average, including previous academic years exposed by Vzdelávanie.
 *   **📝 Exam and exercise sign-up** — All terms from enrolled subjects, split into exams and exercises (cvičenia), with your own terms, full and closed ones marked. Signing up inside the app stays off until `ENABLE_AIVS_EXAM_ACTIONS=true`; meanwhile each open term links to Vzdelávanie.
 *   **🏠 Dormitory** — Block, room, charged and paid amounts and the ROZDIEL balance from Vzdelávanie, the official payment details for UZ Veľký Diel and UZ Hliny with copy buttons, the appliance price list and the eMANY wallet where appliance fees are paid.
 *   **🍔 Canteen (Strava)** — Public menus for multiple days and every WebKredit canteen/serving point, plus authenticated ISIC balance and transaction history.
@@ -20,7 +20,7 @@ This project was born out of the need to unify the most important student system
 
 ## 👀 Demo Mode
 
-The **Try the demo** button on the sign-in page opens the app with invented data (timetable, grades, exams, canteen menu and balance). Demo mode never contacts AIVS or WebKredit, and changes such as exam registration or meal orders are not sent. It is also how the PWA store screenshots in `public/screenshot-*.png` are produced.
+The **Try the demo** button on the sign-in page opens the app with invented data (timetable, grades, exams, canteen menu and balance). Demo mode never contacts Vzdelávanie or WebKredit, and changes such as exam registration or meal orders are not sent. It is also how the PWA store screenshots in `public/screenshot-*.png` are produced.
 
 ## 🔐 Privacy and Security
 
@@ -46,8 +46,8 @@ Use a cryptographically random value and do not commit it. Rotating the value sa
 
 The app integrates with these official systems and public resources:
 
-* **AIVS / Vzdelávanie** for subjects, grades, profile data, schedules, and the official list of available academic years.
-* **Moodle** through the per-subject links issued by AIVS; direct Moodle login is intentionally not attempted.
+* **Vzdelávanie** (UNIZA's study information system) for subjects, grades, profile data, schedules, and the official list of available academic years.
+* **Moodle** through the per-subject links issued by Vzdelávanie; direct Moodle login is intentionally not attempted.
 * **WebKredit** for the authenticated balance and transaction history, and its public menu API for canteen menus, allergens, closures, and serving-point selection.
 * **UNIZA Student Mail** through TLS-secured IMAP (`mail.stud.uniza.sk:993`) and authenticated SMTP (`mail.stud.uniza.sk:465`); credentials and message bodies remain server-side except for the messages explicitly shown to the signed-in user.
 * **Menza UNIZA** as the human-readable official menu fallback when WebKredit is unavailable.

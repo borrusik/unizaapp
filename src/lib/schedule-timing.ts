@@ -9,7 +9,7 @@ const BRATISLAVA_CLOCK = new Intl.DateTimeFormat("en", {
   hourCycle: "h23",
 });
 
-function getBratislavaClock(date: Date) {
+export function getBratislavaClock(date: Date) {
   const values = Object.fromEntries(
     BRATISLAVA_CLOCK
       .formatToParts(date)
