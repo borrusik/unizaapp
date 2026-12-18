@@ -76,7 +76,7 @@ export const uk: TranslationDictionary = {
   grades_no_data: "Немає оцінок",
   grades_no_data_year: "Для цього семестру й академічного року результати відсутні.",
   grades_previous_results: "Результати з інших років",
-  grades_previous_hint: "AIVS показує їх у спільній таблиці",
+  grades_previous_hint: "Vzdelávanie показує їх у спільній таблиці",
   grades_other_year: "Інший академічний рік",
   exams_title: "Екзаменаційні терміни",
   exams_upcoming: "Майбутні",

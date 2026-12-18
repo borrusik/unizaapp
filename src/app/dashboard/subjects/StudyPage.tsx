@@ -31,10 +31,10 @@ export default function StudyPage() {
   const [draftGrade, setDraftGrade] = useState<PersonalGrade>("—");
   const [editError, setEditError] = useState(false);
   const personalCopy = {
-    ru: ["Личная поправка", "Меняет только расчёты приложения, не AIVS. Сохраняется для этого аккаунта в этом браузере.", "Оценка", "Сохранить", "Вернуть AIVS", "Отмена", "Хранилище браузера недоступно.", "Закрыт без оценки"],
-    uk: ["Особиста поправка", "Змінює лише розрахунки застосунку, не AIVS. Зберігається для цього акаунта в цьому браузері.", "Оцінка", "Зберегти", "Повернути AIVS", "Скасувати", "Сховище браузера недоступне.", "Зараховано без оцінки"],
-    sk: ["Osobná úprava", "Mení iba výpočty aplikácie, nie AIVS. Ukladá sa pre tento účet v tomto prehliadači.", "Známka", "Uložiť", "Obnoviť AIVS", "Zrušiť", "Úložisko prehliadača nie je dostupné.", "Absolvované bez známky"],
-    en: ["Personal correction", "Changes app calculations only, not AIVS. Saved for this account in this browser.", "Grade", "Save", "Restore AIVS", "Cancel", "Browser storage is unavailable.", "Passed without a grade"],
+    ru: ["Личная поправка", "Меняет только расчёты приложения, не Vzdelávanie. Сохраняется для этого аккаунта в этом браузере.", "Оценка", "Сохранить", "Вернуть из Vzdelávanie", "Отмена", "Хранилище браузера недоступно.", "Закрыт без оценки"],
+    uk: ["Особиста поправка", "Змінює лише розрахунки застосунку, не Vzdelávanie. Зберігається для цього акаунта в цьому браузері.", "Оцінка", "Зберегти", "Повернути з Vzdelávanie", "Скасувати", "Сховище браузера недоступне.", "Зараховано без оцінки"],
+    sk: ["Osobná úprava", "Mení iba výpočty aplikácie, nie Vzdelávanie. Ukladá sa pre tento účet v tomto prehliadači.", "Známka", "Uložiť", "Obnoviť zo Vzdelávania", "Zrušiť", "Úložisko prehliadača nie je dostupné.", "Absolvované bez známky"],
+    en: ["Personal correction", "Changes app calculations only, not Vzdelávanie. Saved for this account in this browser.", "Grade", "Save", "Restore from Vzdelávanie", "Cancel", "Browser storage is unavailable.", "Passed without a grade"],
   }[lang];
 
   const fetcher = async () => getGrades(academicYearStart);
@@ -107,10 +107,10 @@ export default function StudyPage() {
   const officialSemester = officialYear?.[semester];
   const { credits: earnedCredits, average: avgGrade, passed: passedCount, source: averageSource } = displayedGradeSummary(currentYear, officialYear?.total);
   const resultsCopy = {
-    ru: ["Баллы за семестр", "Итоги AIVS за семестр", "Средний", "Баллы", "В среднем AIVS незакрытые предметы учитываются как FX. Личные поправки не меняют официальные результаты.", "Открыть результаты в AIVS", "Официальный средний за год"],
-    uk: ["Бали за семестр", "Підсумки AIVS за семестр", "Середній", "Бали", "У середньому AIVS незакриті предмети враховуються як FX. Особисті поправки не змінюють офіційні результати.", "Відкрити результати в AIVS", "Офіційний середній за рік"],
-    sk: ["Body za semester", "Výsledky AIVS za semester", "Priemer", "Body", "AIVS počíta nesplnené predmety ako FX. Osobné úpravy nemenia oficiálne výsledky.", "Otvoriť výsledky v AIVS", "Oficiálny ročný priemer"],
-    en: ["Semester points", "AIVS semester results", "Average", "Points", "AIVS counts unfinished courses as FX. Personal corrections do not change official results.", "Open results in AIVS", "Official annual average"],
+    ru: ["Баллы за семестр", "Итоги Vzdelávanie за семестр", "Средний", "Баллы", "Vzdelávanie учитывает незакрытые предметы в среднем как FX. Личные поправки не меняют официальные результаты.", "Открыть результаты в Vzdelávanie", "Официальный средний за год"],
+    uk: ["Бали за семестр", "Підсумки Vzdelávanie за семестр", "Середній", "Бали", "Vzdelávanie враховує незакриті предмети в середньому як FX. Особисті поправки не змінюють офіційні результати.", "Відкрити результати в Vzdelávanie", "Офіційний середній за рік"],
+    sk: ["Body za semester", "Výsledky zo Vzdelávania za semester", "Priemer", "Body", "Vzdelávanie počíta nesplnené predmety ako FX. Osobné úpravy nemenia oficiálne výsledky.", "Otvoriť výsledky vo Vzdelávaní", "Oficiálny ročný priemer"],
+    en: ["Semester points", "Vzdelávanie semester results", "Average", "Points", "Vzdelávanie counts unfinished courses as FX. Personal corrections do not change official results.", "Open results in Vzdelávanie", "Official annual average"],
   }[lang];
   const savePersonalGrade = (grade: PersonalGrade | null) => {
     if (!editing) return;
@@ -136,7 +136,7 @@ export default function StudyPage() {
                 {item.date && <><span>·</span><span>{item.date}</span></>}
                 {item.points && item.points !== "—" && item.points !== "" && <><span>·</span><span>{item.points} {t("grades_points_short")}</span></>}
               </div>
-              {item.localOverride ? <small className="personal-grade-label">{personalCopy[0]} · AIVS: {item.originalGrade || "—"}</small> : null}
+              {item.localOverride ? <small className="personal-grade-label">{personalCopy[0]} · Vzdelávanie: {item.originalGrade || "—"}</small> : null}
               {item.semesterPoints ? <small className="text-xs">{resultsCopy[0]}: {item.semesterPoints}</small> : null}
             </div>
             <button
