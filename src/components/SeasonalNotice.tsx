@@ -1,12 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getSeasonalNotice } from "@/lib/academic-calendar";
+import { getSeasonalNotice, readNoticeDismissed, writeNoticeDismissed } from "@/lib/academic-calendar";
 import { useTranslation, type Lang } from "@/hooks/useTranslation";
 
 const LOCALES: Record<Lang, string> = { sk: "sk-SK", en: "en-GB", uk: "uk-UA", ru: "ru-RU" };
 
 const listeners = new Set<() => void>();
+const dismissedInSession = new Set<string>();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -23,7 +24,7 @@ export function SeasonalNotice({ now }: { now: Date }) {
   const storageKey = notice ? `uniza_notice_${notice.id}_dismissed` : "";
   const dismissed = useSyncExternalStore(
     subscribe,
-    () => !storageKey || window.localStorage.getItem(storageKey) === "1",
+    () => !storageKey || dismissedInSession.has(storageKey) || readNoticeDismissed(() => window.localStorage, storageKey),
     () => true,
   );
 
@@ -35,7 +36,7 @@ export function SeasonalNotice({ now }: { now: Date }) {
   const countdown = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(notice.daysUntilSession, "day");
 
   const dismiss = () => {
-    window.localStorage.setItem(storageKey, "1");
+    if (!writeNoticeDismissed(() => window.localStorage, storageKey)) dismissedInSession.add(storageKey);
     listeners.forEach((listener) => listener());
   };
 

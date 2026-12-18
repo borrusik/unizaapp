@@ -31,3 +31,24 @@ export function getSeasonalNotice(now = new Date()): SeasonalNotice | null {
     daysUntilSession: sessionStart - today,
   };
 }
+
+type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
+
+// Storage access can throw (blocked cookies/site data, some embedded webviews).
+// Treat that as "not dismissed" so the dashboard keeps rendering.
+export function readNoticeDismissed(getStore: () => KeyValueStore, key: string): boolean {
+  try {
+    return getStore().getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function writeNoticeDismissed(getStore: () => KeyValueStore, key: string): boolean {
+  try {
+    getStore().setItem(key, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}

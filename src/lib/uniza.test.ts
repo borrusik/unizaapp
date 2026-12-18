@@ -716,3 +716,15 @@ test("winter break notice shows from the end of week 13 until the exam period st
   assert.equal(getSeasonalNotice(new Date("2027-01-10T21:00:00Z"))?.daysUntilSession, 1);
   assert.equal(getSeasonalNotice(new Date("2027-01-10T23:30:00Z")), null);
 });
+
+import { readNoticeDismissed, writeNoticeDismissed } from "./academic-calendar.ts";
+
+test("notice dismissal survives blocked storage instead of throwing during render", () => {
+  const blocked = () => { throw new DOMException("denied", "SecurityError"); };
+  assert.equal(readNoticeDismissed(blocked, "k"), false);
+  assert.equal(writeNoticeDismissed(blocked, "k"), false);
+  const map = new Map<string, string>();
+  const store = { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); } };
+  assert.equal(writeNoticeDismissed(() => store, "k"), true);
+  assert.equal(readNoticeDismissed(() => store, "k"), true);
+});
