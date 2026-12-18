@@ -707,3 +707,24 @@ test("library status uses Žilina time and announced holiday hours", async () =>
   assert.deepEqual(libraryStatus(new Date("2026-12-28T10:00:00Z")), { state: "closed", exception: true, closedUntil: "2027-01-06" });
   assert.deepEqual(libraryStatus(new Date("2026-12-19T10:00:00Z")), { state: "closed", exception: false, closedUntil: undefined });
 });
+
+import { getSeasonalNotice } from "./academic-calendar.ts";
+
+test("winter break notice shows from the end of week 13 until the exam period starts (Bratislava time)", () => {
+  assert.equal(getSeasonalNotice(new Date("2026-12-17T12:00:00Z")), null);
+  assert.equal(getSeasonalNotice(new Date("2026-12-18T12:00:00Z"))?.daysUntilSession, 24);
+  assert.equal(getSeasonalNotice(new Date("2027-01-10T21:00:00Z"))?.daysUntilSession, 1);
+  assert.equal(getSeasonalNotice(new Date("2027-01-10T23:30:00Z")), null);
+});
+
+import { readNoticeDismissed, writeNoticeDismissed } from "./academic-calendar.ts";
+
+test("notice dismissal survives blocked storage instead of throwing during render", () => {
+  const blocked = () => { throw new DOMException("denied", "SecurityError"); };
+  assert.equal(readNoticeDismissed(blocked, "k"), false);
+  assert.equal(writeNoticeDismissed(blocked, "k"), false);
+  const map = new Map<string, string>();
+  const store = { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); } };
+  assert.equal(writeNoticeDismissed(() => store, "k"), true);
+  assert.equal(readNoticeDismissed(() => store, "k"), true);
+});

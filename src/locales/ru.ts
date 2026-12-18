@@ -31,6 +31,11 @@ export const ru: TranslationDictionary = {
   home_open_menu: "Открыть меню",
   home_exams: "Экзаменационные термины",
   home_services: "Сервисы UNIZA",
+  season_holiday_title: "Семестр позади! 🎉",
+  season_holiday_text: "13 недель учёбы закончились. Классных праздников и отличных каникул!",
+  season_session_start: "Экзаменационная сессия начинается {date}.",
+  season_early_exams: "У кого-то могут быть предтермины раньше, но это единицы.",
+  season_dismiss: "Скрыть уведомление",
 
   subjects_title: "Мои предметы",
   subjects_winter: "Зимний семестр",

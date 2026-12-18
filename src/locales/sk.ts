@@ -30,6 +30,11 @@ export const sk = {
   home_open_menu: "Otvoriť menu",
   home_exams: "Skúškové termíny",
   home_services: "Služby UNIZA",
+  season_holiday_title: "Semester je za nami! 🎉",
+  season_holiday_text: "13 týždňov výučby je hotových. Prajeme krásne sviatky a pokojné prázdniny!",
+  season_session_start: "Skúškové obdobie začína {date}.",
+  season_early_exams: "Niektorí môžu mať predtermíny skôr, ale to sú výnimky.",
+  season_dismiss: "Skryť oznámenie",
 
   // Subjects
   subjects_title: "Moje predmety",
