@@ -53,6 +53,7 @@ export default function DashboardLayout({
     { href: "/dashboard/subjects", labelKey: "nav_study", icon: "book" },
     { href: "/dashboard/exams", labelKey: "home_exams", icon: "clipboard" },
     { href: "/dashboard/food", labelKey: "nav_food", icon: "restaurant" },
+    { href: "/dashboard/library", labelKey: "nav_library", icon: "library" },
     { href: "/dashboard/services", labelKey: "home_services", icon: "building" },
     { href: "/dashboard/profile", labelKey: "nav_profile", icon: "user" },
   ];

@@ -685,3 +685,25 @@ test("ICS export gives events without an end time a one-hour duration", () => {
   assert.match(calendar, /DTSTART;TZID=Europe\/Bratislava:20270115T233000/);
   assert.match(calendar, /DTEND;TZID=Europe\/Bratislava:20270116T003000/);
 });
+
+test("library print estimate follows the 2026 price list", async () => {
+  const { estimatePrintPrice } = await import("./library.ts");
+  const bw = estimatePrintPrice({ pages: 11, copies: 2, format: "A4", color: "bw", duplex: true, binding: "none", laminate: false });
+  assert.equal(bw.sheets, 12);
+  assert.equal(bw.total, 2.2);
+  const color = estimatePrintPrice({ pages: 3, copies: 1, format: "A3", color: "color", duplex: false, binding: "comb", laminate: true });
+  assert.equal(color.print, 2.1);
+  assert.equal(color.total, 2.1 + 2 + 4.5);
+  assert.equal(estimatePrintPrice({ pages: 500, copies: 0, format: "A4", color: "bw", duplex: false, binding: "strip", laminate: false }).sheets, 100);
+  assert.ok(estimatePrintPrice({ pages: 1, copies: 1, format: "A4", color: "bw", duplex: false, binding: "strip", laminate: false }).needsConfirmation);
+});
+
+test("library status uses Žilina time and announced holiday hours", async () => {
+  const { libraryStatus } = await import("./library.ts");
+  assert.deepEqual(libraryStatus(new Date("2026-12-17T09:00:00Z")), { state: "open", closesAt: "18:00", exception: false });
+  assert.deepEqual(libraryStatus(new Date("2026-12-18T06:30:00Z")), { state: "opens-later", opensAt: "08:00", exception: false });
+  assert.deepEqual(libraryStatus(new Date("2026-12-18T14:30:00Z")), { state: "closed", exception: false });
+  assert.deepEqual(libraryStatus(new Date("2026-12-22T10:30:00Z")), { state: "open", closesAt: "12:00", exception: true });
+  assert.deepEqual(libraryStatus(new Date("2026-12-28T10:00:00Z")), { state: "closed", exception: true, closedUntil: "2027-01-06" });
+  assert.deepEqual(libraryStatus(new Date("2026-12-19T10:00:00Z")), { state: "closed", exception: false, closedUntil: undefined });
+});

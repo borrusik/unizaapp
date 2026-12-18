@@ -32,7 +32,7 @@ export default function ServicesPage() {
     { name: t("system_academic_calendar") as string, description: "Termíny akademického roka", href: UNIZA_URLS.academicCalendar, icon: "calendar" },
     { name: t("services_news") as string, description: "uniza.sk", href: UNIZA_URLS.news, icon: "info" },
     { name: t("services_mail") as string, description: "webmail.stud.uniza.sk", href: UNIZA_URLS.studentMail, icon: "mail" },
-    { name: t("services_library") as string, description: "UK UNIZA", href: UNIZA_URLS.library, icon: "library" },
+    { name: t("services_library") as string, description: t("library_services_hint") as string, href: "/dashboard/library", icon: "library", internal: true },
     { name: "OPAC", description: t("services_library") as string, href: UNIZA_URLS.libraryCatalogue, icon: "search" },
     { name: t("system_helpdesk") as string, description: "helpdesk.uniza.sk", href: UNIZA_URLS.helpdesk, icon: "shield" },
   ];

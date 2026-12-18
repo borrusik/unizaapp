@@ -22,7 +22,9 @@ export type AppIconName =
   | "lock"
   | "mail"
   | "map-pin"
+  | "phone"
   | "pin"
+  | "printer"
   | "paperclip"
   | "refresh"
   | "restaurant"
@@ -63,8 +65,10 @@ const paths: Record<AppIconName, ReactNode> = {
   lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
   "map-pin": <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+  phone: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" />,
   pin: <><path d="m9 3 6 6m-7.5 1.5 6 6M6 21l3.5-3.5M8 6l10 10M7 7l3-3 10 10-3 3" /></>,
   paperclip: <path d="m21.4 11.6-8.9 8.9a6 6 0 0 1-8.5-8.5l9.6-9.6a4 4 0 0 1 5.7 5.7l-9.6 9.6a2 2 0 0 1-2.8-2.8l8.9-8.9" />,
+  printer: <><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6Z" /></>,
   refresh: <><path d="M20 7V3l-1.9 1.9A8 8 0 1 0 20 14" /><path d="M20 3h-4" /></>,
   restaurant: <><path d="M4 3v7a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V3M7.5 3v18" /><path d="M20 14V3a5 5 0 0 0-5 5v4a2 2 0 0 0 2 2h3Zm0 0v7" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,

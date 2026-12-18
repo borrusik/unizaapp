@@ -8,6 +8,7 @@ export const sk = {
   nav_mail: "Pošta",
   nav_profile: "Profil",
   nav_services: "Služby",
+  nav_library: "Knižnica",
   common_refresh: "Obnoviť údaje",
   common_back: "Späť",
   common_academic_year: "Akademický rok",
@@ -146,6 +147,7 @@ export const sk = {
   services_news: "Novinky UNIZA",
   services_mail: "Študentský email",
   services_library: "Univerzitná knižnica",
+  library_services_hint: "Otváracie hodiny, tlač a cenník",
   support_instagram: "Podpora cez Instagram",
   support_instagram_hint: "Napíš @borrusik",
 

@@ -9,7 +9,7 @@ export const UNIZA_URLS = {
   directory: "https://www.uniza.sk/index.php/zamestnanci/vseobecne-informacie/adresar-zamestnancov",
   news: "https://www.uniza.sk/index.php",
   studentMail: "https://webmail.stud.uniza.sk/",
-  library: "https://ukzu.uniza.sk/",
+  library: "https://uk.uniza.sk/",
   libraryCatalogue: "https://kniznica4.uniza.sk/",
 } as const;
 
