@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import * as cheerio from "cheerio";
 import { rateLimit } from "@/lib/rate-limit";
 import { authenticateStrava, clearStravaSession, getStoredStravaSession, storeStravaSession } from "@/lib/strava-session";
-import { getAcademicYear, resolveExamTermsUrl, resolveMoodleUrl, resolveSubjectInfoUrl } from "@/lib/uniza";
+import { getAcademicYear, resolveExamActionUrl, resolveExamTermsUrl, resolveMoodleUrl, resolveSubjectInfoUrl } from "@/lib/uniza";
 import {
   formatAcademicYear,
   getAcademicYearStartFromSlovakDate,
@@ -18,11 +18,12 @@ import { canPersistCredentials, clearCredentials, readCredentials, saveCredentia
 import { parseAivsSubjects } from "@/lib/aivs-subjects";
 import { parseAivsExamTerms, type ExamTerm, type InternalExamTerm } from "@/lib/aivs-exams";
 import { parseAivsFaculty } from "@/lib/aivs-profile";
+import { parseAivsDorm, type DormInfo } from "@/lib/aivs-dorm";
 import { getAivsScheduleSourceState, isAivsScheduleContinuation } from "@/lib/aivs-schedule";
 import { getAivsResultsTableYear, parseAivsResultsSummary, selectAivsGradeResult } from "@/lib/aivs-grades";
 import { readSharedSchedule, writeSharedSchedule } from "@/lib/schedule-cache";
 import { isAuthenticatedAivsHtml, isAivsLoginHtml } from "@/lib/auth-state";
-import { DEMO_COOKIE, demoExamTerms, demoGrades, demoOperationResult, demoSchedule, demoSubjectInfo, demoSubjects, demoUserInfo, isDemoSession } from "@/lib/demo";
+import { DEMO_COOKIE, demoDorm, demoExamTerms, demoGrades, demoOperationResult, demoSchedule, demoSubjectInfo, demoSubjects, demoUserInfo, isDemoSession } from "@/lib/demo";
 
 const BASE_URL = "https://vzdelavanie.uniza.sk/vzdelavanie";
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -30,6 +31,43 @@ const MAX_HTML_BYTES = 5 * 1024 * 1024;
 const examOperationLocks = new Map<string, number>();
 const SCHEDULE_GROUP_COOKIE = "uniza_schedule_group";
 const REAUTH_COOKIE = "uniza_reauth";
+/** Readable by the browser so it knows whether cached pages may outlive the tab. */
+const PERSIST_COOKIE = "uniza_persist";
+const REMEMBER_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+
+type CookieStore = Awaited<ReturnType<typeof cookies>>;
+
+function authCookieOptions(persistent: boolean) {
+  return {
+    httpOnly: true,
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict" as const,
+    ...(persistent ? { maxAge: REMEMBER_MAX_AGE_SECONDS } : {}),
+  };
+}
+
+/**
+ * Store the upstream session together with the account e-mail. A restored
+ * session used to come back without `uniza_email`, so grades then demanded a
+ * new sign-in although the saved credentials were still valid.
+ */
+function setSessionCookies(cookieStore: CookieStore, sessionId: string, email: string, persistent: boolean) {
+  cookieStore.set("uniza_phpsessid", sessionId, authCookieOptions(persistent));
+  cookieStore.set("uniza_email", email, authCookieOptions(persistent));
+  cookieStore.set(PERSIST_COOKIE, persistent ? "1" : "0", {
+    ...authCookieOptions(persistent),
+    httpOnly: false,
+  });
+}
+
+/** One quiet retry: AIVS sometimes answers a valid login with the login page. */
+async function getPhpSessionWithRetry(email: string, password: string): Promise<string | null> {
+  const first = await getPhpSession(email, password);
+  if (first) return first;
+  await new Promise((resolve) => setTimeout(resolve, 1_200));
+  return getPhpSession(email, password);
+}
 
 // ─────────────────────────────────────────────
 // Fetch with Windows-1250 decoding
@@ -156,7 +194,9 @@ async function restoreExpiredSession(sessionId: string): Promise<string | null> 
   const request = (async () => {
     const credentials = await readCredentials();
     if (!credentials) return null;
-    return getPhpSession(credentials.email, credentials.password);
+    const restored = await getPhpSessionWithRetry(credentials.email, credentials.password);
+    if (restored) setSessionCookies(await cookies(), restored, credentials.email, credentials.persistent);
+    return restored;
   })();
   if (sessionRefreshRequests.size > 500) sessionRefreshRequests.clear();
   sessionRefreshRequests.set(sessionId, request);
@@ -193,12 +233,6 @@ async function fetchPage(sessionId: string, page: string, force = false): Promis
       const cookieStore = await cookies();
       const newSessionId = await restoreExpiredSession(sessionId);
       if (newSessionId) {
-        cookieStore.set("uniza_phpsessid", newSessionId, {
-          httpOnly: true,
-          path: "/",
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "strict",
-        });
         html = await fetchDecoded(`${BASE_URL}/${page}`, {
           headers: { Cookie: `PHPSESSID=${newSessionId}` },
         });
@@ -211,6 +245,7 @@ async function fetchPage(sessionId: string, page: string, force = false): Promis
 
       cookieStore.delete("uniza_phpsessid");
       cookieStore.delete("uniza_email");
+      cookieStore.delete(PERSIST_COOKIE);
       cookieStore.delete(SCHEDULE_GROUP_COOKIE);
       cookieStore.set(REAUTH_COOKIE, "1", {
         httpOnly: false,
@@ -392,6 +427,7 @@ export async function login(formData: FormData) {
   cookieStore.delete(SCHEDULE_GROUP_COOKIE);
   cookieStore.delete(REAUTH_COOKIE);
   cookieStore.delete(DEMO_COOKIE);
+  cookieStore.delete(PERSIST_COOKIE);
   await clearCredentials();
   await clearStravaSession();
 
@@ -409,16 +445,7 @@ export async function login(formData: FormData) {
     return { error: "Nesprávne prihlasovacie údaje" };
   }
 
-  cookieStore.set("uniza_phpsessid", sessionId, {
-    httpOnly: true, path: "/",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  });
-  cookieStore.set("uniza_email", email, {
-    httpOnly: true, path: "/",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  });
+  setSessionCookies(cookieStore, sessionId, email, remember);
   const scheduleGroup = getWarmedGroup(sessionId);
   if (scheduleGroup) {
     cookieStore.set(SCHEDULE_GROUP_COOKIE, scheduleGroup, {
@@ -456,6 +483,7 @@ export async function logout() {
   cookieStore.delete(SCHEDULE_GROUP_COOKIE);
   cookieStore.delete(REAUTH_COOKIE);
   cookieStore.delete(DEMO_COOKIE);
+  cookieStore.delete(PERSIST_COOKIE);
   await clearCredentials();
   await clearStravaSession();
   return { success: true };
@@ -478,23 +506,24 @@ export async function startDemo() {
 export async function getSession(): Promise<string | null> {
   const cookieStore = await cookies();
   const sessionId = cookieStore.get("uniza_phpsessid")?.value;
-  if (sessionId) return sessionId;
+  if (sessionId) {
+    if (!cookieStore.get("uniza_email")?.value) {
+      const credentials = await readCredentials();
+      if (credentials) setSessionCookies(cookieStore, sessionId, credentials.email, credentials.persistent);
+    }
+    return sessionId;
+  }
 
   const credentials = await readCredentials();
   if (!credentials) return null;
 
-  const restoredSessionId = await getPhpSession(credentials.email, credentials.password);
+  const restoredSessionId = await getPhpSessionWithRetry(credentials.email, credentials.password);
   if (!restoredSessionId) {
     await clearCredentials();
     return null;
   }
 
-  cookieStore.set("uniza_phpsessid", restoredSessionId, {
-    httpOnly: true,
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  });
+  setSessionCookies(cookieStore, restoredSessionId, credentials.email, credentials.persistent);
   return restoredSessionId;
 }
 
@@ -528,7 +557,7 @@ export async function getIntegrationStatus() {
     education: Boolean(cookieStore.get("uniza_phpsessid")?.value),
     catering: Boolean(cateringSession),
     mail: false,
-    passwordStored: Boolean(savedCredentials),
+    passwordStored: Boolean(savedCredentials?.persistent),
   };
 }
 
@@ -884,13 +913,14 @@ async function loadExamTermsForYear(sessionId: string, academicYearStart: number
 export async function getExamTerms(
   requestedStartYear?: number,
   force = false,
-): Promise<{ terms: ExamTerm[]; loadStatus: "ready" | "unauthenticated" | "unavailable" } & AcademicPeriodData> {
-  if (await isDemoSession()) return demoExamTerms(requestedStartYear);
+): Promise<{ terms: ExamTerm[]; loadStatus: "ready" | "unauthenticated" | "unavailable"; actionsEnabled: boolean } & AcademicPeriodData> {
+  if (await isDemoSession()) return { ...demoExamTerms(requestedStartYear), actionsEnabled: true };
   const result = await getExamTermsInternal(requestedStartYear, force);
   if (result.loadStatus !== "ready") throw new Error("AIVS_EXAMS_UNAVAILABLE");
   return {
     ...result,
     terms: result.terms.map(toPublicExamTerm),
+    actionsEnabled: process.env.ENABLE_AIVS_EXAM_ACTIONS === "true",
   };
 }
 
@@ -926,6 +956,10 @@ function toPublicExamTerm(term: InternalExamTerm): ExamTerm {
     deadline: term.deadline,
     canRegister: term.canRegister,
     canCancel: term.canCancel,
+    kind: term.kind,
+    registered: term.registered,
+    closedReason: term.closedReason,
+    listUrl: term.listUrl,
   };
 }
 
@@ -970,7 +1004,7 @@ async function changeExamRegistration(
   if ((action === "register" && !current.canRegister) || (action === "cancel" && !current.canCancel)) {
     return examOperationResult("rejected", "action_not_allowed", "AIVS túto zmenu momentálne nepovoľuje.");
   }
-  const actionUrl = resolveExamTermsUrl(current.actionHref);
+  const actionUrl = resolveExamActionUrl(current.actionHref);
   if (!actionUrl) return examOperationResult("rejected", "invalid_action", "AIVS neposkytol bezpečnú akciu pre tento termín.");
 
     const response = await fetch(actionUrl, { headers: { Cookie: `PHPSESSID=${sessionId}` }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
@@ -1006,6 +1040,24 @@ export async function registerExam(termId: string, academicYearStart: number) {
 
 export async function cancelExam(termId: string, academicYearStart: number) {
   return changeExamRegistration(termId, academicYearStart, "cancel");
+}
+
+// ─────────────────────────────────────────────
+// Dormitory (AIVS ubytovanie.php)
+// ─────────────────────────────────────────────
+
+export async function getDormInfo(force = false): Promise<DormInfo | null> {
+  if (await isDemoSession()) return demoDorm();
+  const sessionId = await getSession();
+  if (!sessionId) throw new Error("AIVS_RECONNECT_REQUIRED");
+  try {
+    const html = await fetchPage(sessionId, "ubytovanie.php", force);
+    return parseAivsDorm(html);
+  } catch (error) {
+    if (error instanceof Error && error.message === "AIVS_RECONNECT_REQUIRED") throw error;
+    console.error("Failed to load AIVS dormitory data:", error instanceof Error ? error.message : "unknown");
+    throw new Error("AIVS_DORM_UNAVAILABLE");
+  }
 }
 
 // ─────────────────────────────────────────────

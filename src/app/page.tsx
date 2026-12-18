@@ -4,6 +4,7 @@ import { Suspense, useTransition, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login, startDemo } from "@/lib/scraper";
 import { useTranslation } from "@/hooks/useTranslation";
+import { clearPersistedPages } from "@/lib/swr-persist";
 import { KharkivEasterEgg } from "@/components/KharkivEasterEgg";
 import { safeDashboardReturnPath } from "@/lib/auth-state";
 
@@ -26,6 +27,7 @@ function LoginContent() {
     setError(null);
     startTransition(async () => {
       try {
+        clearPersistedPages();
         await startDemo();
         window.location.replace("/dashboard");
       } catch {
@@ -52,6 +54,7 @@ function LoginContent() {
         "uniza_strava_menu",
         "uniza_strava_history",
       ].forEach((key) => localStorage.removeItem(key));
+      clearPersistedPages();
     } catch {
       // Ignore errors if any
     }
@@ -97,7 +100,7 @@ function LoginContent() {
             </div>
           </div>
           <div className="minimal-remember">
-            <label><input type="hidden" name="remember" value="off" /><input type="checkbox" name="remember" value="on" />{copy.remember}</label>
+            <label><input type="hidden" name="remember" value="off" /><input type="checkbox" name="remember" value="on" defaultChecked />{copy.remember}</label>
             <details><summary aria-label={copy.privacy} title={copy.privacy}>ⓘ</summary><p>{t("login_safe_msg")}</p></details>
           </div>
           {error ? <p role="alert" className="login-error">{error}</p> : null}

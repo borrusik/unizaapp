@@ -66,6 +66,13 @@ export function resolveExamTermsUrl(value: string): string | null {
   return url.searchParams.has("pid") ? url.toString() : null;
 }
 
+/** Sign-up and sign-out links: terminy_uid.php (current) or terminy_s.php (legacy). */
+export function resolveExamActionUrl(value: string): string | null {
+  const url = resolveOfficialAivsUrl(value);
+  if (!url || !["/vzdelavanie/terminy_uid.php", "/vzdelavanie/terminy_s.php"].includes(url.pathname)) return null;
+  return url.searchParams.get("pid") ? url.toString() : null;
+}
+
 export function getAcademicYear(date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone: "Europe/Bratislava",

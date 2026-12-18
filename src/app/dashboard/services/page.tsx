@@ -23,6 +23,12 @@ export default function ServicesPage() {
       : lang === "uk"
         ? { placeholder: "Ім’я або прізвище", button: "Знайти", empty: "Нічого не знайдено" }
         : { placeholder: "Имя или фамилия", button: "Найти", empty: "Ничего не найдено" };
+  const dormCopy = {
+    sk: { name: "Internát", hint: "Platby za ubytovanie, spotrebiče, eMANY" },
+    en: { name: "Dormitory", hint: "Accommodation payments, appliances, eMANY" },
+    uk: { name: "Гуртожиток", hint: "Оплата проживання, прилади, eMANY" },
+    ru: { name: "Общежитие", hint: "Оплата проживания, приборы, eMANY" },
+  }[lang];
   const services: Array<{ name: string; description: string; href: string; icon: AppIconName; internal?: boolean }> = [
     { name: "AIVS / Vzdelávanie", description: t("nav_grades") as string, href: UNIZA_URLS.education, icon: "book" },
     { name: "Moodle", description: t("nav_subjects") as string, href: UNIZA_URLS.moodle, icon: "clipboard" },
@@ -33,6 +39,7 @@ export default function ServicesPage() {
     { name: t("services_news") as string, description: "uniza.sk", href: UNIZA_URLS.news, icon: "info" },
     { name: t("services_mail") as string, description: "webmail.stud.uniza.sk", href: UNIZA_URLS.studentMail, icon: "mail" },
     { name: t("services_library") as string, description: t("library_services_hint") as string, href: "/dashboard/library", icon: "library", internal: true },
+    { name: dormCopy.name, description: dormCopy.hint, href: "/dashboard/dorm", icon: "home", internal: true },
     { name: "OPAC", description: t("services_library") as string, href: UNIZA_URLS.libraryCatalogue, icon: "search" },
     { name: t("system_helpdesk") as string, description: "helpdesk.uniza.sk", href: UNIZA_URLS.helpdesk, icon: "shield" },
   ];

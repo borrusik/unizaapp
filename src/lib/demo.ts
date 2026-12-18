@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import type { DormInfo } from "@/lib/aivs-dorm";
 import type { AivsResultTotals, AivsYearResults } from "@/lib/aivs-grades";
 import type { ExamTerm } from "@/lib/aivs-exams";
 import type { DirectoryPerson } from "@/lib/directory-search";
@@ -276,9 +277,31 @@ export function demoExamTerms(requestedStartYear?: number) {
       deadline: isPast ? "" : slovakDate(addDays(date, -2)),
       canRegister: !isPast && !registered,
       canCancel: registered,
+      kind: "exam",
+      registered,
+      closedReason: isPast ? "deadline" : "",
+      listUrl: "",
     } satisfies ExamTerm;
   })).sort((left, right) => `${left.date}T${left.time}`.localeCompare(`${right.date}T${right.time}`));
   return { terms, loadStatus: "ready" as const, ...year };
+}
+
+export function demoDorm(): DormInfo {
+  const start = currentStartYear();
+  return {
+    academicYear: `${start} / ${start + 1}`,
+    accommodated: true,
+    block: "AB",
+    room: "512",
+    from: `14.9.${start}`,
+    to: `30.6.${start + 1}`,
+    dueDate: `31.12.${start}`,
+    prescribed: 252,
+    paid: 189,
+    difference: 63,
+    allocation: "none",
+    points: [{ label: "Priemer", value: "512.5" }, { label: "Vzdialenosť", value: "400" }],
+  };
 }
 
 export function demoSubjectInfo(url: string): SubjectInfo | null {

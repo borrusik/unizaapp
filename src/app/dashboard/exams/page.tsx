@@ -13,16 +13,33 @@ import { getBratislavaDateKey } from "@/lib/uniza-parsers";
 
 const LOCALES: Record<Lang, string> = { sk: "sk-SK", en: "en-GB", uk: "uk-UA", ru: "ru-RU" };
 
+type KindFilter = "all" | "exams" | "exercises";
+
+const SIGNUP_COPY = {
+  sk: { all: "Všetko", exams: "Skúšky", exercises: "Cvičenia", registered: "Prihlásený", open: "Voľné", full: "Plné", closed: "Uzavreté", summary: (r: number, o: number) => `Prihlásený na ${r} · voľné na prihlásenie ${o}`, disabled: "Prihlasovanie priamo v aplikácii je zatiaľ vypnuté. Na voľný termín sa prihlásiš vo Vzdelávaní:", openAivs: "Otvoriť vo Vzdelávaní", kinds: { exercise: "Cvičenie", exam: "Skúška", credit: "Zápočet", project: "Semestrálna práca" } },
+  en: { all: "All", exams: "Exams", exercises: "Exercises", registered: "Signed up", open: "Open", full: "Full", closed: "Closed", summary: (r: number, o: number) => `Signed up for ${r} · open for sign-up ${o}`, disabled: "Signing up inside the app is switched off for now. Use Vzdelávanie for open terms:", openAivs: "Open in Vzdelávanie", kinds: { exercise: "Exercise", exam: "Exam", credit: "Credit test", project: "Term project" } },
+  uk: { all: "Усе", exams: "Іспити", exercises: "Цвічення", registered: "Записаний", open: "Вільно", full: "Немає місць", closed: "Закрито", summary: (r: number, o: number) => `Записаний: ${r} · вільно для запису: ${o}`, disabled: "Запис прямо в застосунку поки вимкнено. На вільний термін можна записатися у Vzdelávanie:", openAivs: "Відкрити у Vzdelávanie", kinds: { exercise: "Цвічення", exam: "Іспит", credit: "Залік", project: "Семестрова робота" } },
+  ru: { all: "Всё", exams: "Экзамены", exercises: "Цвичения", registered: "Записан", open: "Свободно", full: "Мест нет", closed: "Закрыто", summary: (r: number, o: number) => `Записан: ${r} · свободно для записи: ${o}`, disabled: "Запись прямо в приложении пока выключена. На свободный термин можно записаться в Vzdelávanie:", openAivs: "Открыть в Vzdelávanie", kinds: { exercise: "Цвичение", exam: "Экзамен", credit: "Зачёт", project: "Семестровая работа" } },
+} satisfies Record<Lang, unknown>;
+
+type SignupCopy = (typeof SIGNUP_COPY)[Lang];
+
 function formatDate(term: ExamTerm, locale: string) {
   return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${term.date}T12:00:00Z`));
 }
 
-function ExamRow({ term, locale, t, onAction }: { term: ExamTerm; locale: string; t: ReturnType<typeof useTranslation>["t"]; onAction: (term: ExamTerm, action: "register" | "cancel") => void }) {
+function ExamRow({ term, locale, t, onAction, copy, actionsEnabled }: { term: ExamTerm; locale: string; t: ReturnType<typeof useTranslation>["t"]; onAction: (term: ExamTerm, action: "register" | "cancel") => void; copy: SignupCopy; actionsEnabled: boolean }) {
+  const status = term.registered
+    ? <span className="exam-badge registered"><AppIcon name="check" size={12} />{copy.registered}</span>
+    : term.canRegister ? <span className="exam-badge open">{copy.open}</span>
+      : term.closedReason === "full" ? <span className="exam-badge">{copy.full}</span>
+        : term.closedReason === "deadline" ? <span className="exam-badge">{copy.closed}</span> : null;
+  const offerAivs = !actionsEnabled && (term.canRegister || term.canCancel) && term.listUrl;
   return (
-    <article className="exam-row">
+    <article className={`exam-row${term.registered ? " is-registered" : ""}`}>
       <div className="exam-date"><strong>{new Date(`${term.date}T12:00:00Z`).getUTCDate()}</strong><span>{new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(`${term.date}T12:00:00Z`))}</span></div>
-      <div className="exam-copy"><h3>{term.subject}</h3><p>{formatDate(term, locale)} · {term.time}{term.room ? ` · ${term.room}` : ""}</p><div className="exam-meta">{term.teacher ? <span><AppIcon name="user" size={14} />{term.teacher}</span> : null}{term.capacity !== null ? <span>{t("exams_capacity")}: {term.occupied ?? 0}/{term.capacity}</span> : null}</div>{term.note ? <small>{term.note}</small> : null}</div>
-      <div className="exam-actions"><button type="button" className="icon-button" aria-label={t("exams_export") as string} onClick={() => downloadIcs([{ uid: `exam-${term.academicYearStart}-${term.id}`, title: term.subject, date: term.date, timeStart: term.time, location: term.room, description: [term.type, term.teacher, term.note].filter(Boolean).join(" · ") }], `uniza-${term.subjectCode || "exam"}.ics`)}><AppIcon name="download" size={18} /></button>{term.canRegister ? <button type="button" className="btn-compact" onClick={() => onAction(term, "register")}>{t("exams_register")}</button> : null}{term.canCancel ? <button type="button" className="text-action danger" onClick={() => onAction(term, "cancel")}>{t("exams_cancel")}</button> : null}</div>
+      <div className="exam-copy"><h3>{term.subject}</h3><p>{formatDate(term, locale)} · {term.time}{term.room ? ` · ${term.room}` : ""}</p><div className="exam-meta"><span className="exam-badge">{copy.kinds[term.kind] ?? term.type}</span>{status}{term.teacher ? <span><AppIcon name="user" size={14} />{term.teacher}</span> : null}{term.capacity !== null ? <span>{t("exams_capacity")}: {term.occupied ?? 0}/{term.capacity}</span> : null}</div>{term.note ? <small>{term.note}</small> : null}</div>
+      <div className="exam-actions"><button type="button" className="icon-button" aria-label={t("exams_export") as string} onClick={() => downloadIcs([{ uid: `exam-${term.academicYearStart}-${term.id}`, title: term.subject, date: term.date, timeStart: term.time, location: term.room, description: [term.type, term.teacher, term.note].filter(Boolean).join(" · ") }], `uniza-${term.subjectCode || "exam"}.ics`)}><AppIcon name="download" size={18} /></button>{offerAivs ? <a className="btn-compact" href={term.listUrl} target="_blank" rel="noopener noreferrer">{copy.openAivs}</a> : null}{actionsEnabled && term.canRegister ? <button type="button" className="btn-compact" onClick={() => onAction(term, "register")}>{t("exams_register")}</button> : null}{actionsEnabled && term.canCancel ? <button type="button" className="text-action danger" onClick={() => onAction(term, "cancel")}>{t("exams_cancel")}</button> : null}</div>
     </article>
   );
 }
@@ -36,6 +53,8 @@ export default function ExamsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<unknown>(null);
   const [pending, startTransition] = useTransition();
+  const [kindFilter, setKindFilter] = useState<KindFilter>("all");
+  const copy = SIGNUP_COPY[lang];
 
   useEffect(() => {
     const stored = Number(window.localStorage.getItem("uniza:academic-year:v1"));
@@ -47,7 +66,10 @@ export default function ExamsPage() {
 
   const { data, error, isLoading, mutate } = useSWR(preferencesReady ? ["uniza_exams", academicYearStart ?? "current"] : null, async () => (await import("@/lib/scraper")).getExamTerms(academicYearStart), { dedupingInterval: 5 * 60 * 1000, revalidateOnFocus: false });
   const today = getBratislavaDateKey(new Date());
-  const terms = useMemo(() => data?.terms || [], [data?.terms]);
+  const allTerms = useMemo(() => data?.terms || [], [data?.terms]);
+  const hasExercises = allTerms.some((term) => term.kind === "exercise");
+  const terms = useMemo(() => allTerms.filter((term) => kindFilter === "all" || (kindFilter === "exercises" ? term.kind === "exercise" : term.kind !== "exercise")), [allTerms, kindFilter]);
+  const actionsEnabled = data?.actionsEnabled ?? false;
   const upcoming = useMemo(() => terms.filter((term) => term.date >= today), [terms, today]);
   const past = useMemo(() => terms.filter((term) => term.date < today).toReversed(), [terms, today]);
 
@@ -72,7 +94,9 @@ export default function ExamsPage() {
 
   const years = data?.academicYears || [];
   const selectedYear = data?.selectedStartYear || academicYearStart || 0;
-  const rowProps = { locale: LOCALES[lang], t, onAction: (term: ExamTerm, action: "register" | "cancel") => setSelected({ term, action }) };
+  const registeredCount = upcoming.filter((term) => term.registered).length;
+  const openCount = upcoming.filter((term) => term.canRegister).length;
+  const rowProps = { locale: LOCALES[lang], t, copy, actionsEnabled, onAction: (term: ExamTerm, action: "register" | "cancel") => setSelected({ term, action }) };
 
   return (
     <div className="dashboard-page dashboard-page-standard">
@@ -83,6 +107,9 @@ export default function ExamsPage() {
         {result ? <div className={`operation-message ${result.status}`} role="status"><AppIcon name={result.status === "success" ? "check" : "warning"} size={19} /><span>{result.message}</span><button type="button" onClick={() => setResult(null)} aria-label="Close"><AppIcon name="x" size={17} /></button></div> : null}
         {!preferencesReady || isLoading && !data ? <div className="exam-list">{[1,2,3].map((item) => <div key={item} className="exam-row skeleton" />)}</div> : error && !data ? null : (
           <>
+            {hasExercises ? <div className="segmented exam-filter" role="group">{(["all", "exams", "exercises"] as const).map((value) => <button key={value} type="button" className={kindFilter === value ? "active" : ""} aria-pressed={kindFilter === value} onClick={() => setKindFilter(value)}>{copy[value]}</button>)}</div> : null}
+            {upcoming.length ? <p className="library-note" role="status">{copy.summary(registeredCount, openCount)}</p> : null}
+            {!actionsEnabled && openCount > 0 ? <p className="exam-actions-note">{copy.disabled} <a href="https://vzdelavanie.uniza.sk/vzdelavanie/predmety_s.php" target="_blank" rel="noopener noreferrer">vzdelavanie.uniza.sk</a></p> : null}
             <div className="section-heading-row"><h2>{t("exams_upcoming")}</h2>{upcoming.length > 0 ? <button type="button" className="text-action" onClick={() => downloadIcs(upcoming.map((term) => ({ uid: `exam-${term.academicYearStart}-${term.id}`, title: term.subject, date: term.date, timeStart: term.time, location: term.room, description: [term.type, term.teacher, term.note].filter(Boolean).join(" · ") })), "uniza-exams.ics")}><AppIcon name="download" size={16} />{t("exams_export")}</button> : null}</div>
             {upcoming.length ? <div className="exam-list">{upcoming.map((term) => <ExamRow key={term.id} term={term} {...rowProps} />)}</div> : <div className="empty-state compact"><AppIcon name="calendar" size={36} /><p>{t("exams_empty")}</p></div>}
             {past.length ? <details className="food-history-details exam-history"><summary><span>{t("exams_past")} ({past.length})</span><AppIcon name="chevron-down" size={19} /></summary><div className="exam-list">{past.map((term) => <ExamRow key={term.id} term={term} {...rowProps} />)}</div></details> : null}

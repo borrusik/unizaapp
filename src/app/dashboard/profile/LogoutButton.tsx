@@ -2,6 +2,7 @@
 
 import { logout } from "@/lib/scraper";
 import { useTranslation } from "@/hooks/useTranslation";
+import { clearPersistedPages } from "@/lib/swr-persist";
 
 export function LogoutButton() {
   const { t } = useTranslation();
@@ -18,6 +19,7 @@ export function LogoutButton() {
       "uniza_strava_menu",
       "uniza_strava_history",
     ].forEach((key) => localStorage.removeItem(key));
+    clearPersistedPages();
     window.location.replace("/");
   };
 

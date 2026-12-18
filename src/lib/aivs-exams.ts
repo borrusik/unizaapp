@@ -16,12 +16,44 @@ export type ExamTerm = {
   deadline: string;
   canRegister: boolean;
   canCancel: boolean;
+  /** Exercise (cvičenie) sign-up, exam, credit test or project defence. */
+  kind: ExamTermKind;
+  /** AIVS highlights the student's own terms in green. */
+  registered: boolean;
+  /** Why the action button is missing, when AIVS says so. */
+  closedReason: "" | "full" | "deadline";
+  /** Official AIVS page with this subject's terms. */
+  listUrl: string;
 };
+
+export type ExamTermKind = "exercise" | "exam" | "credit" | "project";
+
+export function examTermKind(type: string): ExamTermKind {
+  const normalized = type.toLocaleLowerCase("sk");
+  if (normalized.includes("cvičen")) return "exercise";
+  if (normalized.includes("zápočet")) return "credit";
+  if (normalized.includes("semestráln") || normalized.includes("projekt")) return "project";
+  return "exam";
+}
 
 export type InternalExamTerm = ExamTerm & {
   actionHref: string;
   listHref: string;
 };
+
+const AIVS_BASE = "https://vzdelavanie.uniza.sk/vzdelavanie/";
+
+/**
+ * AIVS signs a student in with a plain link to terminy_uid.php and signs out
+ * through `javascript:odhlasenie('<pid>')`, which asks for confirmation and
+ * then opens the same endpoint. Older pages used terminy_s.php links.
+ */
+export function examActionHref(href: string): string {
+  const trimmed = href.trim();
+  if (/^terminy_(?:uid|s)\.php\?pid=[^\s"'<>]+$/i.test(trimmed)) return trimmed;
+  const scripted = trimmed.match(/^javascript:\s*odhlasenie(?:_en)?\(\s*['"]([A-Za-z0-9+/=%_-]+)['"]\s*\)\s*;?$/i);
+  return scripted ? `terminy_uid.php?pid=${encodeURIComponent(decodeURIComponent(scripted[1]))}` : "";
+}
 
 function numberOrNull(value: string) {
   const parsed = Number(value.trim());
@@ -38,9 +70,18 @@ export function parseAivsExamTerms(
   const $ = cheerio.load(html);
   const terms = new Map<string, InternalExamTerm>();
 
+  const listUrl = (() => {
+    try {
+      const url = new URL(listHref, AIVS_BASE);
+      return url.origin === new URL(AIVS_BASE).origin && url.pathname === "/vzdelavanie/terminy_s.php" ? url.toString() : "";
+    } catch { return ""; }
+  })();
+
   $("tr").each((_index, row) => {
     const cells = $(row).children("td");
     if (cells.length < 7) return;
+    // Cancelled terms stay listed in red with "Termín zrušený" and no links.
+    if (/Termín zrušený/i.test(cells.eq(cells.length - 1).text())) return;
     const dateAndTime = cells.eq(0).text().replace(/\s+/g, " ").trim();
     const match = dateAndTime.match(/^(\d{2})\.(\d{2})\.(\d{4})\s*\/\s*(\d{1,2}:\d{2})$/);
     if (!match) return;
@@ -56,9 +97,14 @@ export function parseAivsExamTerms(
       return /Prihlásenie na termín|Odhlásenie z termínu/i.test(title);
     }).first();
     const actionTitle = actionLink.find("img").attr("title") || actionLink.attr("title") || "";
-    const actionHref = actionLink.attr("href") || "";
-    const directAction = /^terminy_s\.php\?pid=/i.test(actionHref);
-    const deadlineMatch = actionHref.match(/Uzávierka termínu:\s*([^'";]+)/i);
+    const rawActionHref = actionLink.attr("href") || "";
+    const actionHref = examActionHref(rawActionHref);
+    const directAction = Boolean(actionHref);
+    const deadlineMatch = rawActionHref.match(/Uzávierka termínu:\s*([^'";)]+)/i);
+    const full = /Kapacita termínu naplnená/i.test(rawActionHref);
+    const rowStyle = ($(row).attr("style") || "").toLowerCase();
+    const canCancel = directAction && /Odhlásenie z termínu/i.test(actionTitle);
+    const type = cells.eq(5).text().replace(/\s+/g, " ").trim();
     const date = `${match[3]}-${match[2]}-${match[1]}`;
     const id = infoPid || [academicYearStart, subjectCode, date, match[4], cells.eq(1).text().trim()].join("|");
 
@@ -73,12 +119,16 @@ export function parseAivsExamTerms(
       teacher: cells.eq(2).text().replace(/\s+/g, " ").trim(),
       capacity: numberOrNull(cells.eq(3).text()),
       occupied: numberOrNull(cells.eq(4).text()),
-      type: cells.eq(5).text().replace(/\s+/g, " ").trim(),
+      type,
       note: cells.eq(6).text().replace(/\s+/g, " ").trim(),
       deadline: deadlineMatch?.[1]?.trim() || "",
       canRegister: directAction && /Prihlásenie na termín/i.test(actionTitle),
-      canCancel: directAction && /Odhlásenie z termínu/i.test(actionTitle),
-      actionHref: directAction ? actionHref : "",
+      canCancel,
+      kind: examTermKind(type),
+      registered: canCancel || rowStyle.includes("#d0ffd0") || /Odhlásenie z termínu/i.test(actionTitle),
+      closedReason: directAction ? "" : full ? "full" : deadlineMatch ? "deadline" : "",
+      listUrl,
+      actionHref,
       listHref,
     });
   });

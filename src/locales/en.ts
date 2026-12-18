@@ -166,7 +166,7 @@ export const en: TranslationDictionary = {
   login_button: "Log In",
   login_loading: "Logging in...",
   login_terms: "By logging in, you agree to UNIZA terms.",
-  login_safe_msg: "Login connects directly to UNIZA servers. For automatic sign-in, the password is stored only in an encrypted, protected cookie in your browser.",
+  login_safe_msg: "Login connects directly to UNIZA servers. With “Remember sign-in” on, the password is stored only in an encrypted, protected cookie in your browser and stays valid for 30 days after your last visit. Turn it off on a shared computer.",
   login_open_source: "App is Open-Source",
   login_password_saved: "Automatic sign-in will stay enabled",
   dashboard_acad_year: "Academic year",

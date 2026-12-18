@@ -10,6 +10,8 @@ This project was born out of the need to unify the most important student system
 
 *   **📅 Schedule** — A clear list of lectures, practicals, and labs divided by day. No complex tables, just what's ahead of you today.
 *   **🎓 Grades and Subjects** — Quick overview of evaluations, earned credits (ECTS), and grade point average, including previous academic years exposed by AIVS.
+*   **📝 Exam and exercise sign-up** — All terms from enrolled subjects, split into exams and exercises (cvičenia), with your own terms, full and closed ones marked. Signing up inside the app stays off until `ENABLE_AIVS_EXAM_ACTIONS=true`; meanwhile each open term links to Vzdelávanie.
+*   **🏠 Dormitory** — Block, room, charged and paid amounts and the ROZDIEL balance from Vzdelávanie, the official payment details for UZ Veľký Diel and UZ Hliny with copy buttons, the appliance price list and the eMANY wallet where appliance fees are paid.
 *   **🍔 Canteen (Strava)** — Public menus for multiple days and every WebKredit canteen/serving point, plus authenticated ISIC balance and transaction history.
 *   **✉️ Student Mail** — Integrated IMAP inbox and folders, search, safe message rendering, attachments, flags, and SMTP composition without opening Roundcube. *Temporarily disabled (`INTERNAL_MAIL_ENABLED` in `src/lib/features.ts`) while it is being optimized; students use the official webmail meanwhile.*
 *   **📱 PWA (Progressive Web App)** — Add the app to your phone's home screen (iOS and Android) and use it like a native application.
@@ -24,9 +26,9 @@ The **Try the demo** button on the sign-in page opens the app with invented data
 
 The security of your sensitive data is the top priority. The application is designed to protect your information:
 
-1.  **Encrypted sign-in:** Credentials are never stored in a database or in plaintext. When `UNIZA_SESSION_SECRET` is configured, the email and password are encrypted with authenticated AES-256-GCM in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. The cookie lasts only for the browser session unless the user enables automatic sign-in, which extends it to at most 30 days. Without this secret, IMAP/SMTP mail is disabled and only current upstream sessions are retained.
+1.  **Encrypted sign-in:** Credentials are never stored in a database or in plaintext. When `UNIZA_SESSION_SECRET` is configured, the email and password are encrypted with authenticated AES-256-GCM in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. The cookie lasts only for the browser session unless the user keeps automatic sign-in on (the default), which keeps it for 30 days after the last visit. Without this secret, IMAP/SMTP mail is disabled and only current upstream sessions are retained.
 2.  **Direct connection:** The server connects only to allow-listed official UNIZA hosts. Subject and Moodle links are validated before they can be fetched or opened.
-3.  **Private student data:** Grades, schedules, profile details, balances, and transaction history are held in the current in-memory UI session and are not persisted in `localStorage`.
+3.  **Private student data:** The last loaded pages are kept in the browser so a reopened app shows them at once: in `localStorage` with automatic sign-in, otherwise in `sessionStorage`, which the browser drops with the tab. Sign-out, a new sign-in and an expired session wipe them.
 4.  **Modern protection:** The codebase includes a nonce-based CSP, HSTS, strict cookie settings, request timeouts, response-size limits, and login rate limiting.
 5.  **Google Analytics:** The project uses anonymized traffic analytics without intentionally sending student records or login fields.
 
