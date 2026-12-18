@@ -11,6 +11,7 @@ import { useGradeOverrides } from "@/hooks/useGradeOverrides";
 import { applyGradeOverrides, displayedGradeSummary } from "@/lib/grade-overrides";
 import { GradeAverageLabel } from "@/components/GradeAverageLabel";
 import { IntegrationErrorNotice } from "@/components/IntegrationErrorNotice";
+import { SeasonalNotice } from "@/components/SeasonalNotice";
 
 const SCHEDULE_DAYS = ["", "Pondelok", "Utorok", "Streda", "Štvrtok", "Piatok", "Sobota"];
 const BRATISLAVA_TIME = new Intl.DateTimeFormat("en-GB", {
@@ -124,6 +125,8 @@ export default function HomePage() {
             </span>
           )}
         </div>
+
+        <SeasonalNotice now={now} />
 
         {/* Hero Live Class Card */}
         <Link prefetch={false} href="/dashboard/schedule" className="bento-card bento-hero" style={{ textDecoration: "none" }}>

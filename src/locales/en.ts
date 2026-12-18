@@ -31,6 +31,11 @@ export const en: TranslationDictionary = {
   home_open_menu: "Open menu",
   home_exams: "Exam dates",
   home_services: "UNIZA services",
+  season_holiday_title: "The semester is done! 🎉",
+  season_holiday_text: "All 13 teaching weeks are behind you. Happy holidays and enjoy the break!",
+  season_session_start: "The exam period starts on {date}.",
+  season_early_exams: "A few of you may have early exam dates before that, but those are rare.",
+  season_dismiss: "Hide notice",
 
   subjects_title: "My Subjects",
   subjects_winter: "Winter Semester",
