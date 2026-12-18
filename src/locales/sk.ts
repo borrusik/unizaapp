@@ -178,7 +178,7 @@ export const sk = {
   login_button: "Prihlásiť sa",
   login_loading: "Prihlasovanie...",
   login_terms: "Prihlásením súhlasíte s podmienkami UNIZA.",
-  login_safe_msg: "Prihlásenie prebieha priamo voči serverom UNIZA. Pre automatické prihlásenie sa heslo ukladá iba šifrovane v chránenej cookie v tvojom prehliadači.",
+  login_safe_msg: "Prihlásenie prebieha priamo voči serverom UNIZA. Keď je zapnuté „Zapamätať prihlásenie“, heslo sa uloží iba šifrovane v chránenej cookie v tvojom prehliadači a platí 30 dní od poslednej návštevy. Na cudzom počítači ho vypni.",
   login_open_source: "Aplikácia je Open-Source",
   login_password_saved: "Automatické prihlásenie zostane zapnuté",
   dashboard_acad_year: "Akademický rok",

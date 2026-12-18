@@ -3707,3 +3707,35 @@ select {
 .seasonal-notice-hint { font-size: 12px !important; margin-bottom: 0 !important; }
 .seasonal-notice-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
 .seasonal-notice-close:hover { background: var(--surface-secondary); color: var(--text-primary); }
+
+/* Dormitory */
+.dorm-balance { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 12px 0 0; }
+.dorm-balance > div { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-width: 0; }
+.dorm-balance dt { color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.dorm-balance dd { margin: 4px 0 0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dorm-balance .owed { border-color: var(--danger); background: var(--danger-light); }
+.dorm-balance .owed dd { color: var(--danger); }
+.dorm-copy { display: grid; margin: 0 0 4px; }
+.dorm-copy-row { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.dorm-copy-row:last-child { border-bottom: 0; }
+.dorm-copy-row dt { color: var(--text-secondary); font-weight: 650; }
+.dorm-copy-row dd { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dorm-appliances { display: grid; gap: 2px; }
+.dorm-appliances .print-toggle { margin-top: 8px; }
+.dorm-appliances .print-toggle span { flex: 1 1 auto; }
+.dorm-appliances .print-toggle small { color: var(--text-tertiary); font-weight: 500; }
+.dorm-appliances .print-toggle em { font-style: normal; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Exam and exercise sign-up */
+.exam-filter { margin: 4px 0 16px; }
+.exam-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 750; background: var(--surface-secondary); color: var(--text-secondary); }
+.exam-badge.registered { background: var(--success-light); color: var(--success); }
+.exam-badge.open { background: var(--warning-light); color: var(--text-primary); }
+.exam-row.is-registered { border-color: var(--success); }
+.exam-actions-note { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--surface-secondary); font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+.exam-actions-note a { color: var(--text-primary); font-weight: 700; }
+
+/* Library print form embedded from uk.uniza.sk */
+.library-print-frame { position: relative; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
+.library-print-frame .library-note { position: absolute; inset: 16px auto auto 16px; margin: 0; }
+.library-print-frame iframe { display: block; width: 100%; height: calc(100dvh - 210px); min-height: 640px; border: 0; }

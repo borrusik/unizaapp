@@ -209,6 +209,8 @@ export function proxy(request: NextRequest) {
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
+    // The library's official print form is embedded on /dashboard/library/print.
+    `frame-src https://uk.uniza.sk`,
     `frame-ancestors 'none'`,
     `worker-src 'self'`,
     `manifest-src 'self'`,

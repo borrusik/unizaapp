@@ -214,11 +214,11 @@ export default function LibraryPage() {
         <section className="library-section" aria-labelledby="library-print">
           <h2 id="library-print" className="library-heading"><AppIcon name="printer" size={18} />{c.print}</h2>
           <p className="library-lead">{c.printLead}</p>
-          <a className="library-order" href={LIBRARY_URLS.printOrder} target="_blank" rel="noopener noreferrer">
+          <Link prefetch={false} className="library-order" href="/dashboard/library/print">
             <AppIcon name="printer" size={22} />
             <span><strong>{c.order}</strong><small>{c.orderHint}</small></span>
-            <AppIcon name="external-link" size={17} />
-          </a>
+            <AppIcon name="chevron-right" size={17} />
+          </Link>
           <ol className="library-steps">{c.steps.map((step) => <li key={step}>{step}</li>)}</ol>
           <p className="library-note">{c.limits}</p>
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { checkDashboardSession } from "@/lib/scraper";
 import { AppIcon } from "@/components/AppIcon";
+import { clearPersistedPages } from "@/lib/swr-persist";
 
 const REAUTH_COOKIE = "uniza_reauth=1";
 const LOCAL_CACHE_KEYS = [
@@ -17,6 +18,7 @@ const LOCAL_CACHE_KEYS = [
 ];
 
 function clearBrowserData() {
+  clearPersistedPages();
   try {
     LOCAL_CACHE_KEYS.forEach((key) => window.localStorage.removeItem(key));
   } catch {

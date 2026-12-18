@@ -60,6 +60,7 @@ test("general Moodle entry uses the current UNIZA platform", () => {
 
 import {
   getAcademicYear,
+  resolveExamActionUrl,
   resolveExamTermsUrl,
   resolveMoodleUrl,
   resolveSubjectInfoUrl,
@@ -79,7 +80,8 @@ import {
   parseWebKreditOrders,
 } from "./uniza-parsers.ts";
 import { parseAivsSubjects } from "./aivs-subjects.ts";
-import { parseAivsExamTerms } from "./aivs-exams.ts";
+import { examActionHref, examTermKind, isExamChangeConfirmed, parseAivsExamTerms } from "./aivs-exams.ts";
+import { guessDormCampus, parseAivsDorm } from "./aivs-dorm.ts";
 import { parseAivsFaculty } from "./aivs-profile.ts";
 import { getAivsScheduleSourceState, isAivsScheduleContinuation } from "./aivs-schedule.ts";
 import { localDateTimeToUtcIso } from "./uniza-parsers.ts";
@@ -706,6 +708,78 @@ test("library status uses Žilina time and announced holiday hours", async () =>
   assert.deepEqual(libraryStatus(new Date("2026-12-22T10:30:00Z")), { state: "open", closesAt: "12:00", exception: true });
   assert.deepEqual(libraryStatus(new Date("2026-12-28T10:00:00Z")), { state: "closed", exception: true, closedUntil: "2027-01-06" });
   assert.deepEqual(libraryStatus(new Date("2026-12-19T10:00:00Z")), { state: "closed", exception: false, closedUntil: undefined });
+});
+
+test("AIVS sign-up uses terminy_uid links, scripted sign-out and row colours", () => {
+  const terms = parseAivsExamTerms(`<table class="SRH-inp2 tien"><tbody>
+    <tr class="hdr6a"><td>Dátum/čas</td><td>Miestnosť</td><td>Skúšajúci</td><td>Kapacita</td><td>Počet <br>prihlásených</td><td>Typ</td><td>Poznámka</td><td></td></tr>
+    <tr style="background-color: #D0FFD0; height: 20pt;"><td>10.01.2027 / 09:00</td><td>ONLINE</td><td>T. Test</td><td>200</td><td>89</td><td>riadny termín</td><td></td><td><a href="javascript:odhlasenie('OS0xLTAtMg==');"><img src="img/ikony/termin_zrus.gif" title="Odhlásenie z termínu"></a><a href="terminy_s.php?pid=My0xLS0y"><img title="Informácie o termíne"></a></td></tr>
+    <tr><td>18.01.2027 / 09:00</td><td>RB052</td><td>O. Test</td><td>20</td><td>19</td><td>riadny termín</td><td></td><td><a href="terminy_uid.php?pid=OS0xLTEtMw=="><img src="img/ikony/termin_oprava.gif" title="Prihlásenie na termín"></a><a href="terminy_s.php?pid=My0xLS0z"><img title="Informácie o termíne"></a></td></tr>
+    <tr><td>21.09.2026 / 08:00</td><td>RA222</td><td>P. Test</td><td>22</td><td>22</td><td>cvičenie</td><td>Pondelok 08:00–10:00</td><td><a href="javascript: alert('Kapacita termínu naplnená!');"><img title="Prihlásenie na termín"></a><a href="terminy_s.php?pid=My0xLS00"><img title="Informácie o termíne"></a></td></tr>
+    <tr><td>16.12.2026 / 16:12</td><td>AR1A3</td><td>V. Test</td><td>40</td><td>27</td><td>zápočet</td><td></td><td><a href="javascript: alert('Uzávierka termínu: 16.12.2026 08:00');"><img title="Prihlásenie na termín"></a><a href="terminy_s.php?pid=My0xLS01"><img title="Informácie o termíne"></a></td></tr>
+    <tr style="background-color: #FFD0D0; height: 20pt;"><td>11.01.2027 / 10:00</td><td>AC203</td><td>V. Test</td><td>9</td><td>0</td><td>riadny termín</td><td></td><td>Termín zrušený</td></tr>
+  </tbody></table>`, "Číslicové počítače", "6BI0001", 2026, "terminy_s.php?pid=MS0x");
+
+  assert.equal(terms.length, 4, "cancelled terms are dropped");
+  const [exercise, credit, registered, open] = terms;
+  assert.equal(registered.registered, true);
+  assert.equal(registered.canCancel, true);
+  assert.equal(registered.actionHref, "terminy_uid.php?pid=OS0xLTAtMg%3D%3D");
+  assert.equal(open.canRegister, true);
+  assert.equal(open.registered, false);
+  assert.equal(open.actionHref, "terminy_uid.php?pid=OS0xLTEtMw==");
+  assert.equal(open.listUrl, "https://vzdelavanie.uniza.sk/vzdelavanie/terminy_s.php?pid=MS0x");
+  assert.equal(exercise.kind, "exercise");
+  assert.equal(exercise.closedReason, "full");
+  assert.equal(exercise.canRegister, false);
+  assert.equal(credit.kind, "credit");
+  assert.equal(credit.closedReason, "deadline");
+  assert.equal(credit.deadline, "16.12.2026 08:00");
+});
+
+test("exam action links accept only AIVS sign-up endpoints", () => {
+  assert.equal(examActionHref("terminy_uid.php?pid=abc"), "terminy_uid.php?pid=abc");
+  assert.equal(examActionHref("javascript:odhlasenie('abc=');"), "terminy_uid.php?pid=abc%3D");
+  assert.equal(examActionHref("javascript: alert('Kapacita termínu naplnená!');"), "");
+  assert.equal(examActionHref("https://example.com/terminy_uid.php?pid=abc"), "");
+  assert.equal(resolveExamActionUrl("terminy_uid.php?pid=abc"), "https://vzdelavanie.uniza.sk/vzdelavanie/terminy_uid.php?pid=abc");
+  assert.equal(resolveExamActionUrl("planinfo.php?pid=abc"), null);
+  assert.equal(resolveExamActionUrl("https://example.com/vzdelavanie/terminy_uid.php?pid=abc"), null);
+  assert.equal(examTermKind("Semestrálna práca"), "project");
+  assert.equal(examTermKind("opravný termín"), "exam");
+});
+
+test("AIVS dormitory page exposes room, balance and allocation", () => {
+  const info = parseAivsDorm(`<table id="id-tabulka-ubytovanie"><tr><td><h2 class="head2"><span id="ubyt-lng1">Základné údaje o ubytovaní na ŠD pre akademický rok </span>2026 / 2027</h2><br><table class="data tien"><tr class="hdr"><th><span id="ubyt-lng2">Blok:</span>A   </th><th><span id="ubyt-lng3">Izba:</span>703 <th><span id="ubyt-lng4">Ubytovanie od: </span>14.9.2026</th><th><span id="ubyt-lng5"> do: </span>30.6.2027</th><th><span id="ubyt-lng6">K dátumu </span>31.12.2026<span id="ubyt-lng7"> je predpísaná suma: </span>252 €</th><th><span id="ubyt-lng8">Dosiaľ uhradené: </span>189,50 €</th><th><span id="ubyt-lng9">Rozdiel je: </span>62,50 €</table><h2 class="head2"><span id="ubyt-lng10">Údaje o prideľovaní</span>2026 / 2027</h2><table><tr class="hdr"><th><span id="ubyt-lng14">ubytovanie nie je pridelené</span><th><span id="ubyt-lng15">Body za:</span></th><th><span id="ubyt-lng16">Priemer: </span>507.5<th><span id="ubyt-lng17">Vzdialenosť: </span>400</table></td></tr></table>`);
+  assert.ok(info);
+  assert.equal(info.academicYear, "2026 / 2027");
+  assert.equal(info.block, "A");
+  assert.equal(info.room, "703");
+  assert.equal(info.from, "14.9.2026");
+  assert.equal(info.to, "30.6.2027");
+  assert.equal(info.dueDate, "31.12.2026");
+  assert.equal(info.prescribed, 252);
+  assert.equal(info.paid, 189.5);
+  assert.equal(info.difference, 62.5);
+  assert.equal(info.allocation, "none");
+  assert.deepEqual(info.points, [{ label: "Priemer", value: "507.5" }, { label: "Vzdialenosť", value: "400" }]);
+  assert.equal(guessDormCampus(info), "vd");
+  assert.equal(guessDormCampus({ block: "H3", allocation: null }), "hliny");
+  assert.equal(parseAivsDorm("<html><body>Prihlásenie</body></html>"), null);
+});
+
+test("appliance total adds monthly fees in cents", async () => {
+  const { monthlyApplianceTotal } = await import("./dorm.ts");
+  assert.equal(monthlyApplianceTotal(["fridge", "kettle", "computer"]), 8.6);
+  assert.equal(monthlyApplianceTotal(["unknown"]), 0);
+});
+
+test("exam sign-out counts as done only when the term is no longer the student's", () => {
+  assert.equal(isExamChangeConfirmed({ registered: false, canCancel: false }, "cancel"), true);
+  assert.equal(isExamChangeConfirmed({ registered: true, canCancel: false }, "cancel"), false);
+  assert.equal(isExamChangeConfirmed({ registered: false, canCancel: true }, "cancel"), false);
+  assert.equal(isExamChangeConfirmed({ registered: true, canCancel: false }, "register"), true);
+  assert.equal(isExamChangeConfirmed({ registered: false, canCancel: false }, "register"), false);
 });
 
 import { getSeasonalNotice } from "./academic-calendar.ts";

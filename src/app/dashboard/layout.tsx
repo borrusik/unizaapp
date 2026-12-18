@@ -8,6 +8,8 @@ import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { BrowserNotificationScheduler } from "./profile/BrowserNotifications";
 import { DashboardSessionGuard } from "@/components/DashboardSessionGuard";
 import { KharkivEasterEgg } from "@/components/KharkivEasterEgg";
+import { SWRConfig } from "swr";
+import { persistedPagesProvider } from "@/lib/swr-persist";
 
 interface NavTab {
   href: string;
@@ -67,6 +69,7 @@ export default function DashboardLayout({
   };
 
   return (
+    <SWRConfig value={{ provider: persistedPagesProvider }}>
     <DashboardSessionGuard>
     <div className="page-with-nav">
       <BrowserNotificationScheduler />
@@ -129,5 +132,6 @@ export default function DashboardLayout({
       </nav>
     </div>
     </DashboardSessionGuard>
+    </SWRConfig>
   );
 }
