@@ -3757,3 +3757,20 @@ select {
 .exam-subject .exam-row { min-height: 0; }
 .exam-copy p.exam-when { color: var(--text-primary); font-size: 13px; font-weight: 650; }
 .exam-history .exam-subjects { padding-bottom: 14px; }
+
+/* Signed-up exam terms on home and schedule */
+.my-exams { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.my-exams-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.my-exams ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.my-exams li { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.my-exams li:last-child { border-bottom: 0; }
+.my-exams li.is-soon .badge { background: var(--warning-light); color: var(--text-primary); }
+.my-exams-copy { display: grid; min-width: 0; gap: 2px; }
+.my-exams-copy strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.my-exams-copy span { color: var(--text-secondary); font-size: 12px; }
+.my-exams > .text-action { display: inline-flex; align-items: center; gap: 6px; }
+.exam-subject-picker { display: flex; gap: 6px; margin: 0 -2px 14px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.exam-subject-picker::-webkit-scrollbar { display: none; }
+.exam-subject-picker button { flex: none; min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.exam-subject-picker button.active { border-color: var(--text-primary); background: var(--text-primary); color: var(--surface); }
+.exam-subject-picker button .dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--success); vertical-align: middle; }

@@ -815,3 +815,10 @@ test("notice dismissal survives blocked storage instead of throwing during rende
   assert.equal(writeNoticeDismissed(() => store, "k"), true);
   assert.equal(readNoticeDismissed(() => store, "k"), true);
 });
+
+test("calendar export adds phone reminders before signed-up terms", async () => {
+  const { createIcsCalendar } = await import("./calendar.ts");
+  const ics = createIcsCalendar([{ uid: "x", title: "Manažment 1", date: "2027-01-11", timeStart: "14:00", alarmsMinutesBefore: [1440, 60] }]);
+  assert.match(ics, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Manažment 1\r\nTRIGGER:-PT1440M\r\nEND:VALARM/);
+  assert.match(ics, /TRIGGER:-PT60M/);
+});
