@@ -80,7 +80,7 @@ import {
   parseWebKreditOrders,
 } from "./uniza-parsers.ts";
 import { parseAivsSubjects } from "./aivs-subjects.ts";
-import { examActionHref, examTermKind, isExamChangeConfirmed, parseAivsExamTerms } from "./aivs-exams.ts";
+import { examActionHref, examTermKind, groupExamTermsBySubject, isExamChangeConfirmed, parseAivsExamTerms, type ExamTerm } from "./aivs-exams.ts";
 import { guessDormCampus, parseAivsDorm } from "./aivs-dorm.ts";
 import { parseAivsFaculty } from "./aivs-profile.ts";
 import { getAivsScheduleSourceState, isAivsScheduleContinuation } from "./aivs-schedule.ts";
@@ -747,6 +747,19 @@ test("exam action links accept only AIVS sign-up endpoints", () => {
   assert.equal(resolveExamActionUrl("https://example.com/vzdelavanie/terminy_uid.php?pid=abc"), null);
   assert.equal(examTermKind("Semestrálna práca"), "project");
   assert.equal(examTermKind("opravný termín"), "exam");
+});
+
+test("exam terms are grouped per subject with exercise sign-ups apart", () => {
+  const base: ExamTerm = { id: "", academicYearStart: 2026, subject: "", subjectCode: "", date: "2027-01-11", time: "09:00", room: "", teacher: "", capacity: null, occupied: null, type: "", note: "", deadline: "", canRegister: false, canCancel: false, kind: "exam", registered: false, closedReason: "", listUrl: "" };
+  const groups = groupExamTermsBySubject([
+    { ...base, id: "1", subject: "Angličtina", subjectCode: "AJ", canRegister: true },
+    { ...base, id: "2", subject: "SOJ", subjectCode: "SOJ", kind: "exercise", registered: true },
+    { ...base, id: "3", subject: "Angličtina", subjectCode: "AJ", registered: true },
+    { ...base, id: "4", subject: "SOJ", subjectCode: "SOJ", kind: "credit" },
+  ]);
+  assert.deepEqual(groups.map((group) => [group.subject, group.kind, group.terms.length]), [["Angličtina", "exam", 2], ["SOJ", "exercise", 1], ["SOJ", "exam", 1]]);
+  assert.equal(groups[0].openCount, 1);
+  assert.deepEqual(groups[0].registered.map((term) => term.id), ["3"]);
 });
 
 test("AIVS dormitory page exposes room, balance and allocation", () => {
