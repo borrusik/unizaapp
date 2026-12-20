@@ -47,12 +47,12 @@ export function BrowserNotifications() {
   };
 
   const copy = lang === "sk"
-    ? { title: "Pripomienky", detail: "10 minút pred hodinou alebo skúškou, kým je aplikácia otvorená", denied: "Povoľte upozornenia v nastaveniach prehliadača", on: "Zapnuté", off: "Zapnúť" }
+    ? { title: "Pripomienky", detail: "10 min pred hodinou, deň a hodinu pred tvojím termínom, kým je aplikácia otvorená", denied: "Povoľte upozornenia v nastaveniach prehliadača", on: "Zapnuté", off: "Zapnúť" }
     : lang === "en"
-      ? { title: "Reminders", detail: "10 minutes before a class or exam while the app is open", denied: "Allow notifications in your browser settings", on: "On", off: "Turn on" }
+      ? { title: "Reminders", detail: "10 min before a class, a day and an hour before your terms, while the app is open", denied: "Allow notifications in your browser settings", on: "On", off: "Turn on" }
       : lang === "uk"
-        ? { title: "Нагадування", detail: "За 10 хвилин до заняття або іспиту, поки застосунок відкритий", denied: "Дозвольте сповіщення в налаштуваннях браузера", on: "Увімкнено", off: "Увімкнути" }
-        : { title: "Напоминания", detail: "За 10 минут до занятия или экзамена, пока приложение открыто", denied: "Разрешите уведомления в настройках браузера", on: "Включены", off: "Включить" };
+        ? { title: "Нагадування", detail: "За 10 хв до заняття, за день і за годину до твого терміну, поки застосунок відкритий", denied: "Дозвольте сповіщення в налаштуваннях браузера", on: "Увімкнено", off: "Увімкнути" }
+        : { title: "Напоминания", detail: "За 10 мин до занятия, за день и за час до твоего термина, пока приложение открыто", denied: "Разрешите уведомления в настройках браузера", on: "Включены", off: "Включить" };
 
   if (permission === "unsupported") return null;
   return <button type="button" className="notification-setting" onClick={toggle} disabled={permission === "denied"}><span className="service-icon"><AppIcon name="bell" size={20} /></span><span><strong>{copy.title}</strong><small>{permission === "denied" ? copy.denied : copy.detail}</small></span><span className={`notification-state ${enabled ? "active" : ""}`}>{enabled ? copy.on : copy.off}</span></button>;
@@ -115,12 +115,13 @@ export function BrowserNotificationScheduler() {
         const now = Date.now();
         const dateKeys = listDateKeys(getBratislavaDateKey(new Date()), 7);
         const upcoming = [
-          ...classes.flatMap((item) => dateKeys.filter((date) => DAYS[new Date(`${date}T12:00:00Z`).getUTCDay()] === item.day).map((date) => ({ title: item.subject, body: `${item.timeStart} · ${item.room}`, at: eventTime(date, item.timeStart) }))),
-          ...exams.terms.filter((term) => term.canCancel).map((term) => ({ title: term.subject, body: `${term.time} · ${term.room}`, at: eventTime(term.date, term.time) })),
+          ...classes.flatMap((item) => dateKeys.filter((date) => DAYS[new Date(`${date}T12:00:00Z`).getUTCDay()] === item.day).map((date) => ({ title: item.subject, body: `${item.timeStart} · ${item.room}`, at: eventTime(date, item.timeStart), before: 10 * 60_000 }))),
+          // Signed-up exam and cvičenie terms: a day before and an hour before.
+          ...exams.terms.filter((term) => term.registered || term.canCancel).flatMap((term) => [24 * 60 * 60_000, 60 * 60_000].map((before) => ({ title: term.subject, body: `${term.date.split("-").reverse().join(".")} · ${term.time}${term.room ? ` · ${term.room}` : ""}`, at: eventTime(term.date, term.time), before }))),
         ];
         const nextTimers: number[] = [];
         for (const event of upcoming) {
-          const delay = (event.at?.getTime() || 0) - now - 10 * 60_000;
+          const delay = (event.at?.getTime() || 0) - now - event.before;
           if (delay <= 0 || delay > 7 * 24 * 60 * 60_000) continue;
           nextTimers.push(window.setTimeout(() => {
             if (

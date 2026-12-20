@@ -6,6 +6,8 @@ export type CalendarEvent = {
   timeEnd?: string;
   location?: string;
   description?: string;
+  /** Phone/calendar reminders, in minutes before the start. */
+  alarmsMinutesBefore?: number[];
 };
 
 function escapeIcs(value: string) {
@@ -60,6 +62,9 @@ export function createIcsCalendar(events: CalendarEvent[]) {
     );
     if (event.location) rows.push(`LOCATION:${escapeIcs(event.location)}`);
     if (event.description) rows.push(`DESCRIPTION:${escapeIcs(event.description)}`);
+    for (const minutes of event.alarmsMinutesBefore ?? []) {
+      rows.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escapeIcs(event.title)}`, `TRIGGER:-PT${Math.max(0, Math.round(minutes))}M`, "END:VALARM");
+    }
     rows.push("END:VEVENT");
   }
   rows.push("END:VCALENDAR");

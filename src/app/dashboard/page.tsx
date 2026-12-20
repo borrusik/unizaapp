@@ -12,6 +12,7 @@ import { applyGradeOverrides, displayedGradeSummary } from "@/lib/grade-override
 import { GradeAverageLabel } from "@/components/GradeAverageLabel";
 import { IntegrationErrorNotice } from "@/components/IntegrationErrorNotice";
 import { SeasonalNotice } from "@/components/SeasonalNotice";
+import { MyExamTerms } from "@/components/MyExamTerms";
 
 const SCHEDULE_DAYS = ["", "Pondelok", "Utorok", "Streda", "Štvrtok", "Piatok", "Sobota"];
 const BRATISLAVA_TIME = new Intl.DateTimeFormat("en-GB", {
@@ -127,6 +128,8 @@ export default function HomePage() {
         </div>
 
         <SeasonalNotice now={now} />
+
+        <MyExamTerms limit={3} />
 
         {/* Hero Live Class Card */}
         <Link prefetch={false} href="/dashboard/schedule" className="bento-card bento-hero" style={{ textDecoration: "none" }}>

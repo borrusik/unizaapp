@@ -80,7 +80,7 @@ import {
   parseWebKreditOrders,
 } from "./uniza-parsers.ts";
 import { parseAivsSubjects } from "./aivs-subjects.ts";
-import { examActionHref, examTermKind, isExamChangeConfirmed, parseAivsExamTerms } from "./aivs-exams.ts";
+import { examActionHref, examTermKind, groupExamTermsBySubject, isExamChangeConfirmed, parseAivsExamTerms, type ExamTerm } from "./aivs-exams.ts";
 import { guessDormCampus, parseAivsDorm } from "./aivs-dorm.ts";
 import { parseAivsFaculty } from "./aivs-profile.ts";
 import { getAivsScheduleSourceState, isAivsScheduleContinuation } from "./aivs-schedule.ts";
@@ -749,6 +749,19 @@ test("exam action links accept only AIVS sign-up endpoints", () => {
   assert.equal(examTermKind("opravný termín"), "exam");
 });
 
+test("exam terms are grouped per subject with exercise sign-ups apart", () => {
+  const base: ExamTerm = { id: "", academicYearStart: 2026, subject: "", subjectCode: "", date: "2027-01-11", time: "09:00", room: "", teacher: "", capacity: null, occupied: null, type: "", note: "", deadline: "", canRegister: false, canCancel: false, kind: "exam", registered: false, closedReason: "", listUrl: "" };
+  const groups = groupExamTermsBySubject([
+    { ...base, id: "1", subject: "Angličtina", subjectCode: "AJ", canRegister: true },
+    { ...base, id: "2", subject: "SOJ", subjectCode: "SOJ", kind: "exercise", registered: true },
+    { ...base, id: "3", subject: "Angličtina", subjectCode: "AJ", registered: true },
+    { ...base, id: "4", subject: "SOJ", subjectCode: "SOJ", kind: "credit" },
+  ]);
+  assert.deepEqual(groups.map((group) => [group.subject, group.kind, group.terms.length]), [["Angličtina", "exam", 2], ["SOJ", "exercise", 1], ["SOJ", "exam", 1]]);
+  assert.equal(groups[0].openCount, 1);
+  assert.deepEqual(groups[0].registered.map((term) => term.id), ["3"]);
+});
+
 test("AIVS dormitory page exposes room, balance and allocation", () => {
   const info = parseAivsDorm(`<table id="id-tabulka-ubytovanie"><tr><td><h2 class="head2"><span id="ubyt-lng1">Základné údaje o ubytovaní na ŠD pre akademický rok </span>2026 / 2027</h2><br><table class="data tien"><tr class="hdr"><th><span id="ubyt-lng2">Blok:</span>A   </th><th><span id="ubyt-lng3">Izba:</span>703 <th><span id="ubyt-lng4">Ubytovanie od: </span>14.9.2026</th><th><span id="ubyt-lng5"> do: </span>30.6.2027</th><th><span id="ubyt-lng6">K dátumu </span>31.12.2026<span id="ubyt-lng7"> je predpísaná suma: </span>252 €</th><th><span id="ubyt-lng8">Dosiaľ uhradené: </span>189,50 €</th><th><span id="ubyt-lng9">Rozdiel je: </span>62,50 €</table><h2 class="head2"><span id="ubyt-lng10">Údaje o prideľovaní</span>2026 / 2027</h2><table><tr class="hdr"><th><span id="ubyt-lng14">ubytovanie nie je pridelené</span><th><span id="ubyt-lng15">Body za:</span></th><th><span id="ubyt-lng16">Priemer: </span>507.5<th><span id="ubyt-lng17">Vzdialenosť: </span>400</table></td></tr></table>`);
   assert.ok(info);
@@ -801,4 +814,11 @@ test("notice dismissal survives blocked storage instead of throwing during rende
   const store = { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); } };
   assert.equal(writeNoticeDismissed(() => store, "k"), true);
   assert.equal(readNoticeDismissed(() => store, "k"), true);
+});
+
+test("calendar export adds phone reminders before signed-up terms", async () => {
+  const { createIcsCalendar } = await import("./calendar.ts");
+  const ics = createIcsCalendar([{ uid: "x", title: "Manažment 1", date: "2027-01-11", timeStart: "14:00", alarmsMinutesBefore: [1440, 60] }]);
+  assert.match(ics, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Manažment 1\r\nTRIGGER:-PT1440M\r\nEND:VALARM/);
+  assert.match(ics, /TRIGGER:-PT60M/);
 });

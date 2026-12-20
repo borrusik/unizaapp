@@ -141,3 +141,37 @@ export function isExamChangeConfirmed(term: Pick<ExamTerm, "registered" | "canCa
   const signedUp = term.registered || term.canCancel;
   return action === "register" ? signedUp : !signedUp;
 }
+
+export type ExamSubjectGroup<T extends ExamTerm = ExamTerm> = {
+  key: string;
+  subject: string;
+  subjectCode: string;
+  /** Exercise sign-ups are listed apart from real exams. */
+  kind: ExamTermKind;
+  terms: T[];
+  /** Terms the student is already signed up for. */
+  registered: T[];
+  openCount: number;
+};
+
+/**
+ * One subject can publish dozens of terms (language exams especially), so the
+ * exam list shows one group per subject and kind, ordered by its first term.
+ * Terms must already be sorted by date.
+ */
+export function groupExamTermsBySubject<T extends ExamTerm>(terms: readonly T[]): ExamSubjectGroup<T>[] {
+  const groups = new Map<string, ExamSubjectGroup<T>>();
+  for (const term of terms) {
+    const kind = term.kind === "exercise" ? "exercise" : "exam";
+    const key = `${term.subjectCode || term.subject}|${kind}`;
+    let group = groups.get(key);
+    if (!group) {
+      group = { key, subject: term.subject, subjectCode: term.subjectCode, kind, terms: [], registered: [], openCount: 0 };
+      groups.set(key, group);
+    }
+    group.terms.push(term);
+    if (term.registered) group.registered.push(term);
+    if (term.canRegister) group.openCount += 1;
+  }
+  return [...groups.values()];
+}

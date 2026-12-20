@@ -3739,3 +3739,38 @@ select {
 .library-print-frame { position: relative; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
 .library-print-frame .library-note { position: absolute; inset: 16px auto auto 16px; margin: 0; }
 .library-print-frame iframe { display: block; width: 100%; height: calc(100dvh - 210px); min-height: 640px; border: 0; }
+
+/* Exams grouped per subject */
+.exam-section-title { margin: 18px 0 8px; color: var(--text-secondary); font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.exam-subjects { display: grid; gap: 8px; }
+.exam-subject { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.exam-subject.is-registered { border-color: var(--success); }
+.exam-subject summary { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; list-style: none; }
+.exam-subject summary::-webkit-details-marker { display: none; }
+.exam-subject summary > svg { flex: none; margin-left: auto; color: var(--text-tertiary); transition: transform 180ms ease; }
+.exam-subject[open] summary > svg { transform: rotate(180deg); }
+.exam-subject-copy { min-width: 0; }
+.exam-subject-copy h3 { margin: 0; font-size: 15px; }
+.exam-subject .exam-meta { margin-top: 6px; }
+.exam-subject .exam-list { margin: 0 14px; }
+.exam-subject .exam-row:last-child { border-bottom: 0; }
+.exam-subject .exam-row { min-height: 0; }
+.exam-copy p.exam-when { color: var(--text-primary); font-size: 13px; font-weight: 650; }
+.exam-history .exam-subjects { padding-bottom: 14px; }
+
+/* Signed-up exam terms on home and schedule */
+.my-exams { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.my-exams-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.my-exams ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.my-exams li { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.my-exams li:last-child { border-bottom: 0; }
+.my-exams li.is-soon .badge { background: var(--warning-light); color: var(--text-primary); }
+.my-exams-copy { display: grid; min-width: 0; gap: 2px; }
+.my-exams-copy strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.my-exams-copy span { color: var(--text-secondary); font-size: 12px; }
+.my-exams > .text-action { display: inline-flex; align-items: center; gap: 6px; }
+.exam-subject-picker { display: flex; gap: 6px; margin: 0 -2px 14px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.exam-subject-picker::-webkit-scrollbar { display: none; }
+.exam-subject-picker button { flex: none; min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.exam-subject-picker button.active { border-color: var(--text-primary); background: var(--text-primary); color: var(--surface); }
+.exam-subject-picker button .dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--success); vertical-align: middle; }

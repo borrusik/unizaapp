@@ -5,6 +5,7 @@ import { getScheduleData, type ScheduleItem } from "@/lib/scraper";
 import { useTranslation, type TranslationKey } from "@/hooks/useTranslation";
 import { getBratislavaDayIndex, getScheduleTiming } from "@/lib/schedule-timing";
 import { AppIcon } from "@/components/AppIcon";
+import { MyExamTerms } from "@/components/MyExamTerms";
 import { downloadIcs } from "@/lib/calendar";
 import { getBratislavaDateKey, listDateKeys } from "@/lib/uniza-parsers";
 import useSWR from "swr";
@@ -217,6 +218,7 @@ export default function SchedulePage() {
       </div>
 
       <div className="container schedule-container">
+        <MyExamTerms />
         {/* Day Pills */}
         {!scheduleUnavailable && !scheduleFailed ? (
           <div className="day-pills">
